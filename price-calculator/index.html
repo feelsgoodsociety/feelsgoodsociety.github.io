@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feels Good property price calculator</title>
+<meta name="claude:search" content="A step-by-step property price calculator for a SEED game society. You walk through the plot, its buildings, machines, stored goods and who is buying, giving exact counts or rough guesses like a few or lots, then tick the discounts to apply. It shows a buy price, rent per tau and the buyer's discounted price. Blue and pink night colours, a guided form beside a live price card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Caveat:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7ff,#120e26);--card:light-dark(#ffffff,#1d1840);--ink:light-dark(#141b33,#f2efff);--mute:light-dark(#56607a,#b7aed6);
+--blue:light-dark(#1e6bff,#5c9bff);--pink:light-dark(#d42a83,#ff8cc6);--line:light-dark(#d6e0f5,#342c63);--field:light-dark(#f6f9ff,#16122f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:26px 16px 70px}
+header div,main{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(30px,5vw,46px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:62ch;opacity:.92}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:0 16px 48px;margin-top:-46px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+h2{font:800 24px/1.15 "Baloo 2",system-ui,sans-serif;margin:0 0 6px;color:var(--blue)}
+h3{font:800 17px/1.2 Nunito,system-ui,sans-serif;margin:16px 0 8px}
+.lead{color:var(--mute);margin:0 0 14px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.steps button{background:var(--field);color:var(--mute);border:1px solid var(--line);padding:8px 14px;min-height:40px}
+.steps button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps button.done{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink);min-height:44px}
+.check input{width:22px;min-height:22px;margin:0;flex:none}
+.disc{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:8px}
+.disc small{display:block;color:var(--mute);font-weight:400}
+.tag{display:inline-block;background:var(--pink);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.bld{border:1px dashed var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.bld .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
+button{font:700 15px Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.x{background:transparent;color:var(--pink);padding:6px 10px;min-height:36px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}.tools button{padding:6px 14px;min-height:38px}button:disabled{opacity:.4;cursor:default}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow span b{display:block}.mrow span small{color:var(--mute)}
+.mrow select{margin:0}
+[data-step]{display:none}[data-step].show{display:block}
+aside{position:sticky;top:12px;align-self:start}
+.price{background:#1a1540;color:#f2efff;border:0}
+.price h2{color:#ff8cc6}
+.big{font:800 clamp(34px,6vw,48px)/1 "Baloo 2",system-ui,sans-serif;color:#fff}
+.sub{color:#c9c0ea;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #342c63}
+.row b{color:#fff;white-space:nowrap}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:14px 0 6px;background:#342c63}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#c9c0ea}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.offer{background:#241d52;border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.offer b{color:#ff8cc6;white-space:nowrap;font-size:20px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+details summary{cursor:pointer;font-weight:800;color:var(--blue);min-height:32px}
+pre{white-space:pre-wrap;background:#0f0b22;color:#e8e3ff;border-radius:10px;padding:12px;font-size:13px;margin:10px 0 0}
+textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;margin-bottom:6px}.irow input{margin:0}
+#note{color:var(--pink);font-size:14px;min-height:20px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Feels Good property price calculator</h1>
+<p>Walk through the plot one step at a time. Exact numbers are best, but rough guesses work too. The buy and rent prices on the right update as you go.</p>
+</div></header>
+<main>
+<div>
+<section>
+<div class="tools"><button class="ghost" id="undo" type="button">↶ Undo</button><button class="ghost" id="redo" type="button">↷ Redo</button><button class="ghost" id="clear" type="button">Clear all answers</button></div>
+<div class="steps" id="steps"></div>
+
+<div data-step="0">
+<h2>1. The plot</h2>
+<p class="lead">Click the plot in the Land Manager. Its card shows the size, like "4x6, 384m²". Type the two numbers below.</p>
+<div class="grid">
+<label>Plot size<select id="psize">
+<option value="exact">I have the size from the plot card</option>
+<option value="384">Not sure: small (about 400 m²)</option>
+<option value="1024">Not sure: medium (about 1,000 m²)</option>
+<option value="2048">Not sure: large (about 2,000 m²)</option>
+<option value="4784">Not sure: huge (about 4,800 m²)</option>
+</select></label>
+<label id="wl1">First number (the 4 in 4x6)<input id="w" type="number" min="1" value="4"></label>
+<label id="wl2">Second number (the 6 in 4x6)<input id="l" type="number" min="1" value="6"></label>
+</div>
+<p class="hint" id="area"></p>
+<div class="grid" style="margin-top:12px">
+<label>Resource deposits on the land<select id="dep"><option value="0">None or not sure</option><option value="1">1 deposit</option><option value="2">2 deposits</option><option value="3">3 or more</option></select></label>
+<label>Plot type<select id="ptype"><option value="housing">Housing</option><option value="business">Business</option><option value="empty">Empty (land only)</option><option value="unknown">Unknown</option><option value="wip">Under construction</option></select></label>
+<label>Location<select id="loc"><option value="0">Regular</option><option value="0.1">Downtown or next to a subway</option></select></label>
+<label>Condition<select id="cond"><option value="0">Good</option><option value="-0.1">Needs repairs</option></select></label>
+</div>
+<div id="wipBox" class="disc" style="margin-top:12px;padding:12px">
+<p style="margin:0 0 8px;font-weight:700">Under construction</p>
+<div class="grid">
+<label>How much is built? (%)<input id="wipPct" type="number" min="0" max="100" value="50"></label>
+<label>How will it get finished?<select id="wipFin"><option value="buyer">Buyer finishes it with their own resources</option><option value="ours">We finish it with society resources</option><option value="cancel">Cancel construction, sell the land</option></select></label>
+</div>
+<p class="hint" id="wipHint"></p>
+</div>
+<label class="check"><input id="pow" type="checkbox"> Power is hooked up</label>
+</div>
+
+<div data-step="1">
+<h2>2. Buildings</h2>
+<p class="lead">Add each building on the plot. In Build Mode the top corner shows the style, blocks and floors, like "Wooden Planks, Blocks: 150/150, Floors: 4/4". Use the first number of each. A rough size is fine if you can't check.</p>
+<p class="hint" id="emptyNote" style="color:var(--pink)">You picked "Empty" in step 1, so buildings here are left out of the price.</p>
+<div id="blds"></div>
+<button class="ghost" id="addB" type="button">Add another building</button>
+</div>
+
+<div data-step="2">
+<h2>3. Machines</h2>
+<p class="lead">A few machines are worth a lot, so they get their own line. Pick a number, or a rough amount if you're not sure.</p>
+<div id="bigm"></div>
+<h3>Everyday machines</h3>
+<p class="hint" style="margin-top:0">Benches, saws, looms, pumps, stoves, generators and chemistry stations. Most sell for 200 to 8,000 SC.</p>
+<div class="grid" style="margin-top:8px">
+<label>How many<select id="mSmall"><option value="0">None</option><option value="5">A few (about 5)</option><option value="12">Some (about 12)</option><option value="25">Lots (about 25)</option><option value="50">A whole factory (about 50)</option></select></label>
+<label>Or exact machine total (SC)<input id="mExact" type="number" min="0" placeholder="Optional"></label>
+</div>
+</div>
+
+<div data-step="3">
+<h2>4. Goods and crops</h2>
+<p class="lead">What's left in storage and growing in the fields? Rare items (duck drones, MTUs, books, rare ores) go to the Treasury before listing, so leave them out.</p>
+<div class="grid">
+<label>Goods in storage<select id="gAmt"><option value="0">None</option><option value="1">A little</option><option value="2">A medium amount</option><option value="3">A lot</option></select></label>
+<label>What kind of goods<select id="gVal"><option value="0">Common, cheap stuff</option><option value="1">Valuable stuff</option></select></label>
+<label>Or exact goods total (SC)<input id="gExact" type="number" min="0" placeholder="Optional"></label>
+</div>
+<div class="grid" style="margin-top:12px">
+<label>Crops in the fields<select id="crop"><option value="0">None</option><option value="2">A small patch (about 2 full tiles)</option><option value="5">A few fields (about 5 tiles)</option><option value="10">A big farm (about 10 tiles)</option><option value="20">A huge farm (about 20 tiles)</option></select></label>
+</div>
+<p class="hint">A full crop tile (about 12k flaxa) counts as 15,000 SC.</p>
+</div>
+
+<div data-step="4">
+<h2>5. Who's buying or renting?</h2>
+<p class="lead">Pick the buyer and the recommended discounts tick themselves. Untick any you don't want, or leave the buyer as "Anyone" for the full price.</p>
+<label>Buyer<select id="who">
+<option value="none">Anyone / not sure yet (full price)</option>
+<option value="newc">New player skipping the free starter plot</option>
+<option value="first">Member buying their first property</option>
+<option value="loyal">Loyal long-time member, first pick</option>
+<option value="second">Member who already owns a plot</option>
+</select></label>
+<div id="discs" style="margin-top:12px"></div>
+<p class="hint">Discounts add up but never go below the "lowest we go" price. Give them on Discord only. The in-game listing stays at full price.</p>
+</div>
+
+<div data-step="5">
+<h2>6. Your prices</h2>
+<p class="lead">All done. The prices are on the right (or below on a phone). Copy the Discord post to list it.</p>
+<div class="actions">
+<button id="copy" type="button">Copy Discord post</button>
+<button class="ghost" id="reset" type="button">Start a new property</button>
+</div>
+<div id="note"></div>
+<pre id="post"></pre>
+<details style="margin-top:16px"><summary>Tune the numbers</summary>
+<div class="grid" style="margin-top:10px">
+<label>Land, SC per m²<input id="rLand" type="number" value="125"></label>
+<label>Per deposit, %<input id="rDep" type="number" value="25"></label>
+<label>Build-time premium, %<input id="rPrem" type="number" value="35"></label>
+<label>Rent per tau: list price ÷<input id="rRent" type="number" value="2500"></label>
+<label>Land floor, SC per m²<input id="rFloor" type="number" value="100"></label>
+</div>
+<p class="hint">Building costs per block come from Marketplace prices on Dec 12, 2026, for a 4-floor building; taller ones add 15% per extra floor. Rent is charged per tau (1 in-game day = 1 real hour). Changes are saved in this browser only.</p>
+</details>
+</div>
+
+<div data-step="6">
+<h2>7. Invoice</h2>
+<p class="lead">Make an invoice for the buyer or renter. Everything below can be edited, and the preview updates as you type.</p>
+<div class="grid">
+<label>Deal<select id="iDeal"><option value="sale">Sale</option><option value="rent">Rental</option></select></label>
+<label>Buyer's username<input id="iBuyer" placeholder="e.g. their Discord or in-game name"></label>
+<label>Property name<input id="iProp" placeholder="e.g. PXR Services"></label>
+<label>Date<input id="iDate" type="date"></label>
+<label>Invoice number<input id="iNo"></label>
+<label id="iPaidL">Payment status<select id="iPaid"><option value="unpaid">Not paid yet</option><option value="part">Partly paid</option><option value="paid">Paid in full</option></select></label>
+<label id="iPartL">Amount paid so far (SC)<input id="iPart" type="number" min="0"></label>
+</div>
+<h3>Lines</h3>
+<div id="iItems"></div>
+<div class="actions" style="margin-top:8px"><button class="ghost" id="iAdd" type="button">Add a line</button><button class="ghost" id="iFill" type="button">Refill lines from the calculator</button></div>
+<label style="margin-top:12px" id="iTermsL">Terms of the agreement<textarea id="iTerms" rows="7"></textarea></label>
+<label style="margin-top:12px">Notes (optional)<textarea id="iNotes" rows="2"></textarea></label>
+<h3>Signed by</h3>
+<div class="grid">
+<label>For Feels Good Society<input id="iFG" value="wubbumz"></label>
+<label>Their role<input id="iFGRole" value="Mayor, Feels Good Society"></label>
+<label>Seller<input id="iSeller" value="Department of Treasury"></label>
+<label>Seller signed by<input id="iSellerSign" value="Leksi"></label>
+</div>
+<div class="actions"><button id="iPng" type="button">Download image</button><button id="iPdf" type="button">Download PDF</button><button class="ghost" id="iTermsReset" type="button">Reset terms</button></div>
+<div id="iNote" class="hint"></div>
+<img id="iPrev" alt="Invoice preview" style="width:100%;margin-top:12px;border-radius:10px;border:1px solid var(--line);background:#fff">
+<p class="hint">If the download buttons don't work where you opened this, right-click (or long-press) the picture and save it.</p>
+</div>
+
+<div class="nav"><button class="ghost" id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
+</section>
+</div>
+
+<aside>
+<section class="price">
+<h2>Buy</h2>
+<div class="big" id="list">0</div>
+<div class="sub" id="baseLine"></div>
+<div class="bar" id="bar"></div>
+<div class="legend" id="legend"></div>
+<div id="buyRows" style="margin-top:10px"></div>
+<div id="buyDisc"></div>
+</section>
+<section class="price">
+<h2>Rent</h2>
+<div class="big" id="rentBig">0</div>
+<div class="sub">per tau (1 tau = 1 real hour)</div>
+<div id="rows" style="margin-top:10px"></div>
+<div id="rentDisc"></div>
+</section>
+</aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':n>=1000?Math.round(n/1000)+'k':String(n)};
+const r5=n=>Math.round(n/5000)*5000;
+const STEPS=['Plot','Buildings','Machines','Goods','Buyer','Prices','Invoice'];
+const GOODS=[[0,0],[5000,25000],[20000,75000],[60000,200000]];
+const STYLE={lumber:['Raw lumber (log cabin look)',45],shack:['Wooden shack',350],planks:['Wooden planks',300],brick:['Brick',1150],plaxin:['Plaxin (white, modern)',5700],tech:['High tech (glass and steel)',13800]};
+const SIZES=[['30','Tiny, like a shed (about 30 blocks)'],['60','Small house (about 60 blocks)'],['150','Medium building (about 150 blocks)'],['300','Large building (about 300 blocks)'],['600','Huge building (about 600 blocks)'],['exact','I have the block count']];
+const BIG=[['Rolling mill',20000],['Ceramic kiln',70000],['Stone grinder',79500],['Electronics workbench',146800],['Brick furnace',172000],['3D printer',300000],['Frontiers expedition extractor',700000],['Hydroponic growbox',1379000],['Chemical processor',1700000]];
+const COUNT=[['0','None'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['3.01','A few (about 3)'],['6','Several (about 6)'],['10','Lots (about 10)']];
+const FURN={none:0,basic:3000,full:10000};
+// id, label, percent, applies to ('all' or 'land'), why, which buyers it's recommended for
+const DISC=[
+ ['dNew','New player skipping the free plot',20,'all','Thanks them for not taking a free plot.',['newc']],
+ ['dFirst','First-time buyer',10,'all','Their first property in Feels Good.',['first','newc']],
+ ['dLoyal','Loyal member, first pick',25,'all','For long-time members like Willie, Ophina, Necrose and PanZ.',['loyal']],
+ ['dSecond','Second plot (land only)',20,'land','Takes 20% off the land part only.',['second']],
+ ['dPub','Runs a public service',10,'all','Food, water, medical or power for the society.',[]],
+ ['dRent','Rent-then-buy credit',0,'credit','Half the rent they already paid comes off the price.',[]]
+];
+const KEY='fg-price-calc-v6';
+let blds=[],step=0;
+let C={},items=[],iAuto=true,tAuto=true;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const full=n=>Math.round(n).toLocaleString('en-US')+' SC';
+function propDesc(){const k=C.pt==='business'?'business ':C.pt==='housing'?'housing ':'';return `${(C.m2||0).toLocaleString()} m² ${k}plot${C.nb?` with ${C.nb} building${C.nb>1?'s':''}`:''}`}
+function autoItems(){
+ const name=$('iProp').value.trim()||propDesc();
+ if($('iDeal').value==='rent'){
+  const r=C.yrent||C.rent||0;
+  return [[`Deposit for ${name} (1 real day of rent, returned at the end)`,(C.rent||0)*24],[`First real week of rent: 168 tau × ${r} SC`,r*168]];
+ }
+ const out=[[`${name}, full price`,C.list||0]];
+ (C.lines||[]).forEach(l=>out.push([`Discount: ${l[0]}`,-Math.round(l[1])]));
+ const sum=out.reduce((t,x)=>t+x[1],0);
+ if(C.disc&&C.yours!==sum)out.push(['Rounding / lowest price adjustment',C.yours-sum]);
+ return out;
+}
+function autoTerms(){
+ if($('iDeal').value==='rent'){
+  const r=C.yrent||C.rent||0;
+  return [`Rent is ${r} SC per tau (1 tau = 1 real hour), about ${(r*24).toLocaleString()} SC per real day, paid through the in-game rental.`,
+  C.rentPct>0?`The discounted rate is for the first 4 real weeks. After that rent is ${C.rent} SC per tau.`:`The term is 4 real weeks from the date above, and can be renewed.`,
+  `The deposit of ${((C.rent||0)*24).toLocaleString()} SC is returned at the end if the building is left in good shape.`,
+  `Either side can end the rental with 3 days' notice.`,
+  `If a rent payment is missed, the game evicts the renter right away.`,
+  `Rent-then-buy: if the renter buys during the term, half the rent paid comes off the price.`,
+  `Machines and goods stay with the building and are not the renter's to sell.`].map(t=>'• '+t).join('\n');
+ }
+ return [`Payment is made through the in-game Real Estate listing or a Seed Coin transfer.`,`The property is handed over once payment is received in full.`,`Discounted prices on this invoice are held for 7 real days from the date above.`].map(t=>'• '+t).join('\n');
+}
+function drawItems(){
+ $('iItems').innerHTML=items.map((it,i)=>`<div class="irow"><input data-it="${i}" data-c="0" aria-label="Line description"><input data-it="${i}" data-c="1" type="number" aria-label="Amount in SC"><button class="x" type="button" data-idel="${i}">Remove</button></div>`).join('');
+ items.forEach((it,i)=>{const r=$('iItems').children[i].children;r[0].value=it[0];r[1].value=it[1]});
+}
+function invSync(){
+ if(!$('iDate').value)$('iDate').value=today();
+ if(!$('iNo').value)$('iNo').value='FG-'+$('iDate').value.replace(/-/g,'')+'-'+String(Math.floor(Math.random()*900)+100);
+ const rent=$('iDeal').value==='rent';
+ $('iPaidL').style.display=rent?'none':'';
+ $('iPartL').style.display=!rent&&$('iPaid').value==='part'?'':'none';
+ if(iAuto){items=autoItems();drawItems()}
+ if(tAuto)$('iTerms').value=autoTerms();
+ clearTimeout(invSync.t);invSync.t=setTimeout(()=>{try{$('iPrev').src=drawInvoice().toDataURL('image/png')}catch(e){}},250);
+}
+function wrap(ctx,text,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
+function drawInvoice(){
+ const W=1240,M=90,cv=document.createElement('canvas');cv.width=W;cv.height=4000;
+ const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,4000);
+ const F=(w,sz,f)=>x.font=`${w} ${sz}px ${f||'Nunito, system-ui, sans-serif'}`;
+ const T=(t,X,Y,c,al)=>{x.fillStyle=c||'#141b33';x.textAlign=al||'left';x.fillText(t,X,Y)};
+ const rent=$('iDeal').value==='rent';
+ x.fillStyle='#1e6bff';x.fillRect(0,0,W,210);x.fillStyle='#ff8cc6';x.fillRect(0,210,W,10);
+ F(800,58,'"Baloo 2", system-ui, sans-serif');T('Feels Good Society',M,105,'#fff');
+ F(600,24);T(rent?'Rental agreement and invoice':'Property sale invoice',M,150,'#e6eeff');
+ F(800,54,'"Baloo 2", system-ui, sans-serif');T('INVOICE',W-M,100,'#fff','right');
+ F(700,22);T('No. '+$('iNo').value,W-M,140,'#e6eeff','right');
+ const dt=$('iDate').value?new Date($('iDate').value+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):'';
+ T(dt,W-M,172,'#e6eeff','right');
+ let y=290;
+ const lab=(t,X,Y)=>{F(800,18);T(t.toUpperCase(),X,Y,'#56607a')};
+ lab('Billed to',M,y);lab('From',W/2+20,y);
+ F(800,36);T($('iBuyer').value||'(buyer username)',M,y+46);
+ F(700,26);T($('iSeller').value||'Feels Good Society',W/2+20,y+42);
+ F(600,20);T('Feels Good Society',W/2+20,y+72,'#56607a');
+ y+=130;lab('Property',M,y);F(700,26);
+ const pn=$('iProp').value.trim();T(pn||propDesc(),M,y+38);
+ if(pn){F(600,20);T(propDesc(),M,y+68,'#56607a');y+=30}
+ y+=80;
+ x.fillStyle='#f3f7ff';x.fillRect(M,y,W-2*M,54);F(800,20);T('Description',M+20,y+35,'#56607a');T('Amount',W-M-20,y+35,'#56607a','right');
+ y+=54;let total=0;
+ items.forEach(it=>{F(600,24);const ls=wrap(x,it[0]||'',W-2*M-300);ls.forEach((l,k)=>T(l,M+20,y+40+k*32));
+  const a=Number(it[1])||0;total+=a;F(700,24);T((a<0?'−':'')+full(Math.abs(a)),W-M-20,y+40,a<0?'#d42a83':'#141b33','right');
+  y+=Math.max(64,ls.length*32+32);x.fillStyle='#d6e0f5';x.fillRect(M,y,W-2*M,2)});
+ y+=20;F(800,30);T(rent?'Due now':'Total',W-M-330,y+44,'#141b33','right');F(800,40,'"Baloo 2", system-ui, sans-serif');T(full(total),W-M-20,y+46,'#1e6bff','right');
+ if(!rent){
+  const st=$('iPaid').value,paid=st==='paid'?total:st==='part'?Number($('iPart').value)||0:0;
+  F(600,22);T('Paid so far: '+full(paid),W-M-20,y+90,'#56607a','right');T('Balance due: '+full(Math.max(0,total-paid)),W-M-20,y+122,'#56607a','right');
+  const lbl=st==='paid'?'PAID':st==='part'?'PART PAID':'NOT PAID',col=st==='paid'?'#1a9e5c':st==='part'?'#c98a00':'#d42a83';
+  x.save();x.translate(M+170,y+70);x.rotate(-0.12);x.strokeStyle=col;x.lineWidth=6;F(800,48,'"Baloo 2", system-ui, sans-serif');const tw=x.measureText(lbl).width+50;x.strokeRect(-tw/2,-44,tw,80);T(lbl,0,14,col,'center');x.restore();
+  y+=175;
+ }else y+=90;
+ const terms=$('iTerms').value.trim();
+ if(terms){lab(rent?'Terms of the agreement':'Terms',M,y);F(400,22);const ls=wrap(x,terms,W-2*M);ls.forEach((l,k)=>T(l,M,y+38+k*32));y+=38+ls.length*32+30}
+ const notes=$('iNotes').value.trim();
+ if(notes){lab('Notes',M,y);F(400,22);const ls=wrap(x,notes,W-2*M);ls.forEach((l,k)=>T(l,M,y+38+k*32));y+=38+ls.length*32+30}
+ y+=30;const cw=(W-2*M-60)/2;
+ [[ $('iFG').value,'For Feels Good Society',$('iFGRole').value],[ $('iSellerSign').value,'For the seller',$('iSeller').value]].forEach((s,i)=>{
+  const X=M+i*(cw+60);F(700,52,'Caveat, "Segoe Script", cursive');T(s[0]||'',X+10,y+60,'#1e3a8a');
+  x.fillStyle='#141b33';x.fillRect(X,y+78,cw,2);F(800,18);T(s[1].toUpperCase(),X,y+106,'#56607a');F(600,20);T(s[2]||'',X,y+134);T('Date: '+dt,X,y+162,'#56607a')});
+ y+=200;F(600,18);T('Prices are in Seed Coin (SC). 1 tau = 1 real hour. Made with the Feels Good property price calculator.',W/2,y+20,'#8a93ab','center');
+ const H=y+60,out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(cv,0,0);return out;
+}
+function makePdf(cv){
+ const jpg=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]);const W=595.28,H=W*cv.height/cv.width;
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
+ const img=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);
+ const content=`q ${W.toFixed(2)} 0 0 ${H.toFixed(2)} 0 0 cm /Im0 Do Q`;
+ add('%PDF-1.4\n');
+ const obj=(n,body,stream)=>{offs[n]=len;add(`${n} 0 obj\n`+body);if(stream){add('\nstream\n');add(stream);add('\nendstream')}add('\nendobj\n')};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+ obj(4,`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>`,img);
+ obj(5,`<< /Length ${content.length} >>`,content);
+ const xref=len;let t='xref\n0 6\n0000000000 65535 f \n';for(let n=1;n<=5;n++)t+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
+ add(t+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+let DL=null;setTimeout(()=>{try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}},0);
+async function offer(blob,name){
+ const note=$('iNote');
+ try{const d=DL;if(d){await d.save({filename:name,data:blob});note.textContent='Saved '+name+'.';return}}
+ catch(e){if(e&&e.code==='declined'){note.textContent='Download cancelled.';return}}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note.textContent='Downloading '+name+'. If nothing happens, right-click the picture below and save it.'}
+ catch(e){note.textContent='Downloads are blocked here. Right-click (or long-press) the picture below and save it.'}
+}
+const fname=ext=>`invoice-${($('iBuyer').value||'buyer').replace(/[^\w-]+/g,'_')}-${$('iDate').value||today()}.${ext}`;
+
+$('bigm').innerHTML=BIG.map((m,i)=>`<div class="mrow"><span><b>${m[0]}</b><small>about ${fmt(m[1])} SC each</small></span><select id="bm${i}" aria-label="${m[0]} count">${COUNT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`).join('');
+$('discs').innerHTML=DISC.map(d=>`<div class="disc"><label class="check"><input type="checkbox" id="${d[0]}"><span>${d[1]}${d[2]?` (${d[2]}% off)`:''}<span class="tag" id="${d[0]}T" hidden>Recommended</span><small>${d[4]}</small></span></label>${d[0]==='dRent'?`<label style="margin:0 0 8px 32px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label>`:''}</div>`).join('');
+const fields=['psize','w','l','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]));
+const defaults={};
+fields.forEach(f=>{const e=$(f);defaults[f]=e.type==='checkbox'?e.checked:e.value});
+const newB=()=>({mat:'planks',size:'exact',blocks:150,floors:4,furn:'basic',});
+const opt=(list,cur)=>list.map(o=>`<option value="${o[0]}"${String(cur)===o[0]?' selected':''}>${o[1]}</option>`).join('');
+
+function drawSteps(){
+ $('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-go="${i}" class="${i===step?'on':i<step?'done':''}">${i+1}. ${s}</button>`).join('');
+ document.querySelectorAll('[data-step]').forEach(d=>d.classList.toggle('show',Number(d.dataset.step)===step));
+ $('back').style.visibility=step?'visible':'hidden';
+ $('next').style.display=step<STEPS.length-1?'':'none';
+}
+function drawB(){
+ $('blds').innerHTML=blds.map((b,i)=>`<div class="bld"><div class="top">Building ${i+1}<button class="x" type="button" data-del="${i}">Remove</button></div><div class="grid">
+ <label>Style (the name at the top)<select data-i="${i}" data-k="mat">${opt(Object.entries(STYLE).map(([k,v])=>[k,v[0]]),b.mat)}</select></label>
+ <label>How big<select data-i="${i}" data-k="size">${opt(SIZES,b.size)}</select></label>
+ ${b.size==='exact'?`<label>Blocks (the 150 in 150/150)<input type="number" min="1" data-i="${i}" data-k="blocks" value="${b.blocks}"></label>`:''}
+ <label>Floors (the 4 in 4/4)<input type="number" min="1" max="25" data-i="${i}" data-k="floors" value="${b.floors}"></label>
+ <label>Furnished<select data-i="${i}" data-k="furn">${opt([['none','Empty'],['basic','Some furniture'],['full','Fully furnished']],b.furn)}</select></label>
+ </div></div>`).join('')||'<p class="hint">No buildings. Bare plots can only be sold, not rented.</p>';
+}
+function recommend(){
+ const w=$('who').value;
+ DISC.forEach(d=>{const rec=d[5].includes(w);$(d[0]).checked=rec;$(d[0]+'T').hidden=!rec});
+}
+function markRec(){const w=$('who').value;DISC.forEach(d=>{$(d[0]+'T').hidden=!d[5].includes(w)})}
+
+function calc(){
+ const v=f=>Number($(f).value)||0;
+ const exact=$('psize').value==='exact';
+ $('wl1').style.display=$('wl2').style.display=exact?'':'none';
+ const m2=exact?Math.max(0,v('w'))*Math.max(0,v('l'))*16:v('psize');
+ const land=m2*v('rLand')*(1+v('dep')*v('rDep')/100)*($('ptype').value==='business'?1.2:1);
+ let shell=0,furn=0;
+ blds.forEach(b=>{const fl=Math.max(1,Number(b.floors)||1);const st=STYLE[b.mat]||STYLE.planks;const n=b.size==='exact'?(Number(b.blocks)||0):Number(b.size)||0;shell+=n*st[1]*(1+Math.max(0,fl-4)*.15);furn+=(FURN[b.furn]||0)*fl});
+ const pt=$('ptype').value,fin=$('wipFin').value,pct=Math.min(100,Math.max(0,v('wipPct')));
+ $('wipBox').style.display=pt==='wip'?'':'none';
+ $('emptyNote').style.display=pt==='empty'?'':'none';
+ if(pt==='empty'||(pt==='wip'&&fin==='cancel')){shell=0;furn=0}
+ else if(pt==='wip'&&fin==='buyer'){shell*=pct/100;furn=0}
+ $('wipHint').textContent=pt!=='wip'?'':fin==='buyer'?`Enter the building as it will look finished in step 2. The price counts ${Math.round(pct)}% of it, and the buyer pays for the rest themselves.`:fin==='ours'?'Enter the building as it will look finished in step 2. It is priced as finished, since the society pays to complete it before handover. Rent starts once it is done.':'The building is left out, so this is priced as land only.';
+ const mach=$('mExact').value!==''?v('mExact'):BIG.reduce((t,m,i)=>t+Math.round(v('bm'+i))*m[1],0)+v('mSmall')*3000;
+ const goods=($('gExact').value!==''?v('gExact'):GOODS[v('gAmt')][v('gVal')])+v('crop')*15000;
+ const base=land+shell+furn+mach+goods;
+ const built=shell+furn+mach+goods>0;
+ const adj=1+Number($('loc').value)+Number($('cond').value)+($('pow').checked?.05:0);
+ const list=r5(built?base*(1+v('rPrem')/100)*adj:land*adj);
+ const floor=Math.max(base,m2*v('rFloor'));
+ const canRent=blds.length>0&&shell>0&&pt!=='empty'&&(pt!=='wip'||fin==='ours');
+ const rent=canRent?Math.max(20,Math.round(list/(v('rRent')||2500)/5)*5):0;
+
+ // discounts
+ const on=DISC.filter(d=>$(d[0]).checked);
+ let pctAll=0,cut=0;const lines=[];
+ on.forEach(d=>{
+  if(d[3]==='all'){pctAll+=d[2];cut+=list*d[2]/100;lines.push([d[1]+` (${d[2]}%)`,list*d[2]/100])}
+  else if(d[3]==='land'){const c=land*(1+(built?v('rPrem')/100:0))*d[2]/100;cut+=c;lines.push([d[1],c])}
+  else if(d[3]==='credit'&&v('paid')>0){cut+=v('paid')/2;lines.push(['Rent-then-buy credit',v('paid')/2])}
+ });
+ const yours=on.length?Math.max(floor,r5(list-cut)):list;
+ const capped=on.length&&yours===floor&&list-cut<floor;
+ const rentPct=Math.min(60,pctAll);
+ const yrent=rent?Math.max(20,Math.round(rent*(1-rentPct/100)/5)*5):0;
+
+ $('area').textContent=`${m2.toLocaleString()} m². Land alone: ${fmt(land)} SC.`;
+ $('list').textContent=fmt(list)+' SC';
+ $('baseLine').textContent=`Full price to list in-game. Base value ${fmt(base)} SC.`;
+ const parts=[['Land',land,'#5c9bff'],['Buildings',shell+furn,'#9d8cff'],['Machines',mach,'#ff8cc6'],['Goods and crops',goods,'#ffd36e']];
+ const tot=base||1;
+ $('bar').innerHTML=parts.map(p=>`<span style="width:${p[1]/tot*100}%;background:${p[2]}"></span>`).join('');
+ $('legend').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('');
+ $('buyRows').innerHTML=[['Build-time premium',built?fmt(list-base)+' SC':'None, nothing built'],['Lowest we go',fmt(floor)+' SC']].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ $('buyDisc').innerHTML=on.length&&cut>0?lines.map(l=>`<div class="row"><span>${l[0]}</span><b>−${fmt(l[1])} SC</b></div>`).join('')+`<div class="offer"><span>Their price${capped?' (stopped at lowest we go)':''}</span><b>${fmt(yours)} SC</b></div>`:'<p class="sub" style="margin-top:10px">No discounts ticked. Pick a buyer in step 5 to see their price.</p>';
+ if(rent){
+  const term=rent*24*28;
+  $('rentBig').textContent=fmt(rent)+' SC';
+  $('rows').innerHTML=[['Per real day (24 tau)',fmt(rent*24)+' SC'],['Per real week',fmt(rent*168)+' SC'],['4-week term total',fmt(term)+' SC'],['Deposit (1 real day)',fmt(rent*24)+' SC'],['Buy after a full term (half the rent comes off)',fmt(Math.max(floor,list-term/2))+' SC']].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  $('rentDisc').innerHTML=rentPct>0?`<div class="offer"><span>Their rent, first 4 weeks (${rentPct}% off)</span><b>${fmt(yrent)} SC / tau</b></div>`:'';
+ }else{
+  $('rentBig').textContent='Sale only';
+  $('rows').innerHTML='<p class="sub">SEED only lets buildings be rented, not bare plots. Add a finished building to see rent.</p>';
+  $('rentDisc').innerHTML='';
+ }
+ const nb=shell>0?blds.length:0;
+ const what=[nb?`${nb} building${nb>1?'s':''}`:'',mach?'machines':'',goods?'goods to get started':''].filter(Boolean).join(', ');
+ const disc=on.length&&yours<list;
+ $('post').textContent=`For ${rent?'sale or rent':'sale'}: ${m2.toLocaleString()} m² ${pt==='business'?'business ':pt==='housing'?'housing ':''}plot${pt==='wip'&&fin!=='cancel'?` (building ${fin==='ours'?'finished by us before handover':Math.round(pct)+'% built, buyer finishes it'})`:''}${what?' with '+what:''}.\nBuy: ${fmt(list)} SC${disc?`, your price ${fmt(yours)} SC`:''}.${rent?`\nRent: ${fmt(rent)} SC per tau, about ${fmt(rent*24)} SC a real day${rentPct>0?` (your price ${fmt(yrent)} SC per tau for the first 4 weeks)`:''}.`:''}\nMessage wubbumz or Leksi to ask about it.`;
+ C={list,yours,lines,cut,floor,rent,yrent,rentPct,m2,pt,fin,pct,nb,mach,goods,disc,capped};
+ invSync();
+ save();
+}
+
+function snap(){const s={};fields.forEach(f=>{const e=$(f);s[f]=e.type==='checkbox'?e.checked:e.value});s.blds=blds;s.items=items;s.iAuto=iAuto;s.tAuto=tAuto;return s}
+let hist=[],pos=-1,timer=0;
+function record(){clearTimeout(timer);const j=JSON.stringify(snap());if(hist[pos]!==j){hist=hist.slice(0,pos+1);hist.push(j);if(hist.length>100)hist.shift();pos=hist.length-1}btns()}
+function btns(){$('undo').disabled=pos<=0;$('redo').disabled=pos>=hist.length-1}
+function restore(j){const s=JSON.parse(j);fields.forEach(f=>{const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]});blds=JSON.parse(JSON.stringify(s.blds));items=JSON.parse(JSON.stringify(s.items||[]));iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;drawItems();drawB();markRec();calc();btns()}
+function save(){clearTimeout(timer);timer=setTimeout(record,500);if(hist.length&&JSON.stringify(snap())!==hist[pos]){$('undo').disabled=false;$('redo').disabled=true}try{const s=snap();s.step=step;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return false;fields.forEach(f=>{if(f in s){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});blds=Array.isArray(s.blds)?s.blds:[];items=Array.isArray(s.items)?s.items:[];iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;step=Math.min(STEPS.length-1,Math.max(0,Number(s.step)||0));return true}catch(e){return false}}
+function setB(t){if(t.dataset.i===undefined)return false;const b=blds[t.dataset.i];b[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;return t.dataset.k==='size'}
+
+if(!load())blds=[newB()];
+drawSteps();drawB();drawItems();markRec();calc();record();
+document.addEventListener('input',e=>{setB(e.target);calc()});
+document.addEventListener('change',e=>{if(e.target.id==='who'){recommend()}if(setB(e.target))drawB();calc()});
+$('blds').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){blds.splice(Number(d),1);drawB();calc()}});
+$('addB').addEventListener('click',()=>{blds.push(newB());drawB();calc()});
+$('steps').addEventListener('click',e=>{const g=e.target.dataset.go;if(g!==undefined){step=Number(g);drawSteps();save()}});
+$('next').addEventListener('click',()=>{step=Math.min(STEPS.length-1,step+1);drawSteps();save();window.scrollTo({top:0,behavior:'smooth'})});
+$('back').addEventListener('click',()=>{step=Math.max(0,step-1);drawSteps();save()});
+const clearAll=()=>{record();fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});blds=[newB()];items=[];iAuto=true;tAuto=true;$('iNo').value='';$('iDate').value='';step=0;markRec();drawSteps();drawB();calc();record();$('note').textContent='Cleared. Press Undo to bring your answers back.'};
+$('reset').addEventListener('click',clearAll);$('clear').addEventListener('click',clearAll);
+$('iItems').addEventListener('input',e=>{const t=e.target;if(t.dataset.it===undefined)return;items[t.dataset.it][t.dataset.c]=t.dataset.c==='1'?(Number(t.value)||0):t.value;iAuto=false});
+$('iItems').addEventListener('click',e=>{const d=e.target.dataset.idel;if(d!==undefined){items.splice(Number(d),1);iAuto=false;drawItems();calc()}});
+$('iAdd').addEventListener('click',()=>{items.push(['',0]);iAuto=false;drawItems();calc()});
+$('iFill').addEventListener('click',()=>{iAuto=true;calc()});
+$('iTerms').addEventListener('input',()=>{tAuto=false});
+$('iTermsReset').addEventListener('click',()=>{tAuto=true;calc()});
+$('iDeal').addEventListener('change',()=>{iAuto=true;tAuto=true;calc()});
+$('iPng').addEventListener('click',()=>drawInvoice().toBlob(b=>offer(b,fname('png')),'image/png'));
+$('iPdf').addEventListener('click',()=>offer(makePdf(drawInvoice()),fname('pdf')));
+if(document.fonts)document.fonts.ready.then(()=>calc());
+$('undo').addEventListener('click',()=>{record();if(pos>0){pos--;restore(hist[pos])}});
+$('redo').addEventListener('click',()=>{record();if(pos<hist.length-1){pos++;restore(hist[pos])}});
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();$('undo').click()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();$('redo').click()}});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('post').textContent);$('note').textContent='Copied. Paste it in the for-sale channel.'}catch(e){$('note').textContent='Copy was blocked here. Select the text above and copy it.'}});
+}
+</script>
+</body>
+</html>
