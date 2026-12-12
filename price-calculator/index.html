@@ -125,13 +125,24 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <button class="tpl" type="button" data-tpl="starter"><span>🏡</span><b>Starter home</b><small>Small house, some furniture</small></button>
 <button class="tpl" type="button" data-tpl="rental"><span>🛋️</span><b>Furnished rental</b><small>Ready to move in</small></button>
 <button class="tpl" type="button" data-tpl="business"><span>🏪</span><b>Turnkey business</b><small>Building, machines, stock</small></button>
-<button class="tpl" type="button" data-tpl="tent"><span>⛺</span><b>Tent plot</b><small>A new seed's tent spot</small></button>
+<button class="tpl" type="button" data-tpl="tent"><span>⛺</span><b>Tent plot</b><small>A seed placed its tent here and wants to buy the plot or hand it back for a rebate</small></button>
 <button class="tpl" type="button" data-tpl="wip"><span>🚧</span><b>Half-built</b><small>Under construction</small></button>
 </div>
 <div class="actions" style="margin-top:14px"><button class="ghost" type="button" id="scratch">Start from scratch</button><button class="ghost" type="button" id="keep">Keep my last answers</button></div>
 </div>
 
 <div data-step="1">
+<div id="tentBox" class="disc" style="padding:14px;margin-bottom:18px">
+<h2 style="margin-bottom:4px">⛺ Tent plot</h2>
+<p class="hint" style="margin:0 0 10px">A new seed placed its frontier tent here. It has to empty the tent and delete it, then either buy the plot or hand it back to the society.</p>
+<select id="tentFlow" hidden style="display:none"><option value="no">no</option><option value="yes">yes</option></select>
+<h3 style="margin-top:4px">Is this the seed's first plot in Feels Good?</h3>
+<select id="tentKind" data-chips><option value="">-</option><option value="first">🌱 Yes, first plot (free)</option><option value="later">⛺ No, a later tent plot</option></select>
+<div id="tentWantW"><h3>What do they want to do?</h3>
+<select id="tentWant" data-chips><option value="">-</option><option value="buy">💰 Buy it at the tent discount</option><option value="rebate">↩️ Hand it back for a rebate</option></select></div>
+<h3>Is anything built on it?</h3>
+<select id="tentBuilt" data-chips><option value="bare">🌱 No, it's bare</option><option value="built">🏠 Yes, something's built</option></select>
+</div>
 <h2>📐 How big is the plot?</h2>
 <p class="lead">Click the plot in the Land Manager. The card says something like "4x6, 384m²".</p>
 <select id="psize" data-chips>
@@ -149,8 +160,9 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 </div>
 
 <div data-step="2">
-<h2>🏷️ What kind of plot?</h2>
-<select id="ptype" data-chips><option value="housing">🏠 Housing</option><option value="business">🏪 Business</option><option value="empty">🌱 Empty</option><option value="unknown">❓ Not sure</option><option value="wip">🚧 Under construction</option></select>
+<div id="ptypeW"><h2>🏷️ What kind of plot?</h2>
+<select id="ptype" data-chips><option value="housing">🏠 Housing</option><option value="business">🏪 Business</option><option value="empty">🌱 Empty</option><option value="unknown">❓ Not sure</option><option value="wip">🚧 Under construction</option></select></div>
+<h2 id="tentLocH" style="display:none">📍 Where is the tent plot?</h2>
 <div id="wipBox" class="disc" style="margin-top:12px;padding:12px">
 <p style="margin:0 0 8px;font-weight:700">How far along is it?</p>
 <label style="max-width:200px">% built<input id="wipPct" type="number" min="0" max="100" value="50"></label>
@@ -234,6 +246,7 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <div data-step="9">
 <h2>🎉 Your prices</h2>
 <p class="lead">Share it, or turn it into an invoice.</p>
+<div id="tentResult" class="offer" style="background:var(--blue);color:#fff;margin:0 0 14px;font-size:18px"></div>
 <div class="share">
 <div><button id="copy" type="button">📋 Copy for Discord</button><p class="hint">Copies the short text below (price, rent and who to message). Paste it into a Discord post or DM.</p></div>
 <div><button class="ghost" id="qlink" type="button">🔗 Copy quote link</button><p class="hint">Copies a link with all of these answers built in. Send it to another leader and it opens with everything filled in. Nothing is saved anywhere.</p></div>
@@ -348,7 +361,7 @@ const ORES=[
  ['oClay','Clay',15000],
  ['oSto','Stone',10000]];
 const OSIZE=[['0.5','Small'],['1','Medium'],['2','Large'],['4','Huge']];
-const KEY='fg-price-calc-v10';
+const KEY='fg-price-calc-v11';
 let blds=[],step=0;
 let C={},items=[],iAuto=true,tAuto=true;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -473,13 +486,13 @@ const RANGE={dNew:[15,25],dFirst:[5,15],dLoyal:[20,30],dSecond:[10,25],dTent:[15
 const pctBox=(id,val,lo,hi,lab)=>`<div class="pbox grid" style="grid-template-columns:minmax(0,140px) minmax(0,1fr);align-items:end"><label>${lab}<input id="${id}" type="number" min="0" max="100" value="${val}"></label><p class="hint" style="margin:0 0 10px">Suggested ~${val}%. Usual ${lo} to ${hi}%.</p></div>`;
 $('discs').innerHTML=DISC.map(d=>`<div class="dchip"><label class="chip tog sm" style="border:0;padding:0;background:transparent;color:inherit;min-height:36px"><input type="checkbox" id="${d[0]}"><span class="dbox"></span><b>${d[1]}${d[2]===100?' (land is free)':''}</b><span class="tag" id="${d[0]}T" hidden>Suggested</span></label><small style="display:block;color:var(--mute)">${d[4]}</small>${RANGE[d[0]]?pctBox(d[0]+'P',d[2],RANGE[d[0]][0],RANGE[d[0]][1],d[3]==='land'?'% off the land':'% off'):''}${d[0]==='dTent'?pctBox('rTentReb',10,5,15,'Or give-back rebate, % of land'):''}${d[0]==='dRent'?`<div class="pbox"><label style="max-width:220px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label></div>`:''}</div>`).join('');
 $('ores').innerHTML=ORES.map(o=>`<div class="ore"><label class="chip tog"><input type="checkbox" id="${o[0]}">${o[1]}</label><small style="color:var(--mute)">~${fmt(o[2])} medium</small><span class="osz"><select class="chipme sm" id="${o[0]}S" aria-label="${o[1]} size">${OSIZE.map(z=>`<option value="${z[0]}"${z[0]==='1'?' selected':''}>${z[1]}</option>`).join('')}</select></span></div>`).join('');
-const fields=['bigAny','psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
+const fields=['tentFlow','tentKind','tentWant','tentBuilt','bigAny','psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
 const defaults={};
 fields.forEach(f=>{const e=$(f);defaults[f]=e.type==='checkbox'?e.checked:e.value});
 const newB=()=>({mat:'planks',size:'exact',blocks:150,floors:4,furn:'basic',});
 const opt=(list,cur)=>list.map(o=>`<option value="${o[0]}"${String(cur)===o[0]?' selected':''}>${o[1]}</option>`).join('');
 
-function skip(i){const pt=$('ptype').value;return (pt==='empty'&&(i===4||i===5))||(i===5&&blds.length===0)}
+function skip(i){const pt=$('ptype').value,tb=$('tentFlow').value==='yes'&&$('tentBuilt').value==='bare';return (pt==='empty'&&(i===4||i===5))||(i===5&&blds.length===0)||(tb&&i===6)}
 function drawSteps(){
  document.querySelectorAll('[data-step]').forEach(d=>d.classList.toggle('show',Number(d.dataset.step)===step));
  let left=0;for(let i=Math.max(step,1);i<=9;i++)if(!skip(i))left++;
@@ -492,11 +505,19 @@ function drawSteps(){
  const sk=[4,5].filter(skip);
  $('skipNote').innerHTML=sk.length&&step===6?`Skipped ${sk.map(i=>STEPS[i].toLowerCase()).join(' and ')} because ${$('ptype').value==='empty'?'this is an empty plot':'there are no buildings'}. <button class="x" type="button" data-go="${sk[0]}">Go there anyway</button>`:'';
 }
+function tentSync(){
+ const on=$('tentFlow').value==='yes';$('tentBox').style.display=on?'':'none';$('ptypeW').style.display=on?'none':'';$('tentLocH').style.display=on?'':'none';if(!on)return;
+ const k=$('tentKind').value,b=$('tentBuilt').value;
+ $('tentWantW').style.display=k==='later'?'':'none';
+ const w=k==='first'?'tentFree':k==='later'?'tentExtra':'none';
+ if($('who').value!==w){$('who').value=w;recommend();markRec()}
+ if(b==='bare'){if($('ptype').value!=='empty')$('ptype').value='empty'}else if($('ptype').value==='empty')$('ptype').value='housing';
+}
 function chipify(root){
  (root||document).querySelectorAll('select[data-chips],select.chipme').forEach(sel=>{
   if(sel._chips&&sel._chips.isConnected)return;
   const box=document.createElement('div');box.className='chips';
-  [...sel.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip'+(sel.classList.contains('sm')?' sm':'');b.textContent=o.textContent;b.dataset.v=o.value;b.addEventListener('click',()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))});box.appendChild(b)});
+  [...sel.options].filter(o=>o.value!=='').forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip'+(sel.classList.contains('sm')?' sm':'');b.textContent=o.textContent;b.dataset.v=o.value;b.addEventListener('click',()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))});box.appendChild(b)});
   sel.after(box);sel._chips=box;
  });
 }
@@ -519,6 +540,7 @@ function markRec(){const w=$('who').value;DISC.forEach(d=>{$(d[0]+'T').hidden=!d
 
 function calc(){
  const v=f=>Number($(f).value)||0;
+ tentSync();
  const exact=$('psize').value==='exact';
  $('wl1').style.display=$('wl2').style.display=exact?'':'none';
  const m2=exact?Math.max(0,v('w'))*Math.max(0,v('l'))*16:v('psize');
@@ -585,9 +607,13 @@ function calc(){
  const what=[nb?`${nb} building${nb>1?'s':''}`:'',mach?'machines':'',goods?'goods to get started':''].filter(Boolean).join(', ');
  const disc=on.length&&yours<list;
  $('post').textContent=`For ${rent?'sale or rent':'sale'}: ${m2.toLocaleString()} m² ${pt==='business'?'business ':pt==='housing'?'housing ':''}plot${pt==='wip'&&fin!=='cancel'?` (building ${fin==='ours'?'finished by us before handover':Math.round(pct)+'% built, buyer finishes it'})`:''}${what?' with '+what:''}.\nBuy: ${fmt(list)} SC${disc?`, your price ${fmt(yours)} SC`:''}.${rent?`\nRent: ${fmt(rent)} SC per tau, about ${fmt(rent*24)} SC a real day${rentPct>0?` (your price ${fmt(yrent)} SC per tau for the first 4 weeks)`:''}.`:''}\nMessage wubbumz or Leksi to ask about it.`;
+ let tent='';const tk=$('tentKind').value,tw=$('tentWant').value,reb=land*v('rTentReb')/100;
+ if($('tentFlow').value==='yes'){tent=tk==='first'?(yours>0?`🌱 First plot, so the land is free. They pay ${fmt(yours)} SC for what's built on it.`:'🌱 First plot, so it\'s free. Nothing to pay.'):tk==='later'&&tw==='buy'?`💰 They buy the plot for ${fmt(yours)} SC (full price ${fmt(list)} SC).`:tk==='later'&&tw==='rebate'?`↩️ They hand the plot back and get a ${fmt(reb)} SC rebate.`:''}
+ $('tentResult').style.display=$('tentFlow').value==='yes'?'':'none';$('tentResult').textContent=tent||'⚠️ Answer the tent questions on the first screen.';
+ if(tent)$('post').textContent=`Tent plot (${m2.toLocaleString()} m²): ${tent.replace(/^\S+\s/,'')}\nMessage wubbumz or Leksi to sort it out.`;
  C={list,yours,lines,cut,floor,rent,yrent,rentPct,m2,pt,fin,pct,nb,mach,goods,disc,capped};
  invSync();
- review({m2,exact,dk,pt,fin,pct,mach,goods,depVal,shell,furn,on,yours,list,rent});
+ review({tent,tk,tw,m2,exact,dk,pt,fin,pct,mach,goods,depVal,shell,furn,on,yours,list,rent});
  $('sBuy').textContent=fmt(on.length?yours:list);$('sRent').textContent=rent?fmt(on.length?yrent:rent):'Sale only';
  syncChips();drawSteps();
  save();
@@ -605,6 +631,7 @@ function setB(t){if(t.dataset.i===undefined)return false;const b=blds[t.dataset.
 const otext=id=>{const e=$(id);return e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].textContent:''};
 function review(o){
  const rows=[];
+ if($('tentFlow').value==='yes')rows.push(['Tent plot',o.tent||'Not answered yet',1,!o.tk?'Is it their first plot?':(o.tk==='later'&&!o.tw)?'Buy or hand back?':'']);
  rows.push(['Plot size',`${o.m2.toLocaleString()} m²${o.exact?'':' (estimate)'}`,1,o.m2<=0?'Add the plot size':'']);
  rows.push(['Plot type',otext('ptype')+(o.pt==='wip'?`, ${Math.round(o.pct)}% built, ${otext('wipFin').replace(/^\S+\s/,'')}`:''),2,o.pt==='unknown'?'Not sure, so priced like housing':(o.pt==='wip'&&$('wipPct').value==='')?'Add how much is built':'']);
  rows.push(['Location and shape',[otext('loc'),otext('cond'),$('pow').checked?'⚡ Powered':'No power'].join(' · '),2,'']);
@@ -615,7 +642,7 @@ function review(o){
  rows.push(['Machines',skip(5)?'Skipped':(o.mach?`About ${fmt(o.mach)} SC`:'None'),5,'']);
  rows.push(['Goods and crops',o.goods?`About ${fmt(o.goods)} SC`:'None',6,'']);
  rows.push(['Buyer',otext('who')+(o.on.length?` · ${o.on.length} discount${o.on.length>1?'s':''}`:''),7,$('who').value==='none'?'Full price, no buyer picked':'']);
- $('review').innerHTML=rows.map(r=>`<button type="button" class="rv" data-go="${r[2]}"><span>${r[0]}</span><span>${esc(r[1])}${r[3]?`<span class="fl">⚠️ ${r[3]}</span>`:''}</span><em>Edit</em></button>`).join('')+`<div class="offer" style="background:var(--blue);color:#fff"><span>Price</span><b style="color:#fff">${fmt(o.on.length?o.yours:o.list)} SC${o.rent?` · rent ${fmt(o.rent)} / tau`:''}</b></div>`;
+ $('review').innerHTML=rows.map(r=>`<button type="button" class="rv" data-go="${r[2]}"><span>${r[0]}</span><span>${esc(r[1])}${r[3]?`<span class="fl">⚠️ ${r[3]}</span>`:''}</span><em>Edit</em></button>`).join('')+(o.tent?`<div class="offer" style="background:var(--blue);color:#fff"><span>${esc(o.tent)}</span></div>`:`<div class="offer" style="background:var(--blue);color:#fff"><span>Price</span><b style="color:#fff">${fmt(o.on.length?o.yours:o.list)} SC${o.rent?` · rent ${fmt(o.rent)} / tau`:''}</b></div>`);
 }
 const otext2=(list,v)=>(list.find(x=>x[0]===String(v))||['',''])[1];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -624,7 +651,7 @@ const TPL={
  starter:{ptype:'housing',blds:[{mat:'planks',size:'60',blocks:60,floors:2,furn:'basic'}]},
  rental:{ptype:'housing',blds:[{mat:'planks',size:'150',blocks:150,floors:4,furn:'full'}],mSmall:'5',gAmt:'1',iDeal:'rent'},
  business:{ptype:'business',blds:[{mat:'brick',size:'300',blocks:300,floors:4,furn:'basic'}],mSmall:'12',gAmt:'2',gVal:'1'},
- tent:{ptype:'empty',blds:[],who:'tentExtra'},
+ tent:{ptype:'empty',blds:[],tentFlow:'yes'},
  wip:{ptype:'wip',blds:[{mat:'planks',size:'150',blocks:150,floors:4,furn:'none'}]}
 };
 function resetAnswers(){fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});items=[];iAuto=true;tAuto=true;$('iNo').value='';$('iDate').value=''}
