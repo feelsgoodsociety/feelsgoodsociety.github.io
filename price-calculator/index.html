@@ -97,10 +97,16 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 </div>
 <p class="hint" id="area"></p>
 <div class="grid" style="margin-top:12px">
-<label>Resource deposits on the land<select id="dep"><option value="0">None or not sure</option><option value="1">1 deposit</option><option value="2">2 deposits</option><option value="3">3 or more</option></select></label>
+<label>Resource deposits on the land<select id="depKnown"><option value="none">None</option><option value="unknown">Yes, but I don't know what kind</option><option value="known">Yes, and I know what kind</option></select></label>
+<label id="depL">How many deposits<select id="dep"><option value="0">Not sure</option><option value="1">1 deposit</option><option value="2">2 deposits</option><option value="3">3 or more</option></select></label>
 <label>Plot type<select id="ptype"><option value="housing">Housing</option><option value="business">Business</option><option value="empty">Empty (land only)</option><option value="unknown">Unknown</option><option value="wip">Under construction</option></select></label>
 <label>Location<select id="loc"><option value="0">Regular</option><option value="0.1">Downtown or next to a subway</option></select></label>
 <label>Condition<select id="cond"><option value="0">Good</option><option value="-0.1">Needs repairs</option></select></label>
+</div>
+<div id="oreBox" class="disc" style="margin-top:12px;padding:12px">
+<p style="margin:0 0 4px;font-weight:700">Tick every deposit on the plot, then pick its size</p>
+<p class="hint" style="margin:0 0 8px">The resource scanner or Land Manager shows what's there. Rare ores are worth far more than common ones. Size is how much is left: small, medium, large or huge.</p>
+<div id="ores"></div>
 </div>
 <div id="wipBox" class="disc" style="margin-top:12px;padding:12px">
 <p style="margin:0 0 8px;font-weight:700">Under construction</p>
@@ -175,7 +181,8 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <details style="margin-top:16px"><summary>Tune the numbers</summary>
 <div class="grid" style="margin-top:10px">
 <label>Land, SC per m²<input id="rLand" type="number" value="125"></label>
-<label>Per deposit, %<input id="rDep" type="number" value="25"></label>
+<label>Per unknown deposit, % of land<input id="rDep" type="number" value="25"></label>
+<label>Known deposits, % of listed value<input id="rOre" type="number" value="100"></label>
 <label>Build-time premium, %<input id="rPrem" type="number" value="35"></label>
 <label>Rent per tau: list price ÷<input id="rRent" type="number" value="2500"></label>
 <label>Land floor, SC per m²<input id="rFloor" type="number" value="100"></label>
@@ -261,7 +268,19 @@ const DISC=[
  ['dPub','Runs a public service',10,'all','Food, water, medical or power for the society.',[]],
  ['dRent','Rent-then-buy credit',0,'credit','Half the rent they already paid comes off the price.',[]]
 ];
-const KEY='fg-price-calc-v8';
+const ORES=[
+ ['oAur','Aurite ore (rare, gold)',1000000],
+ ['oArg','Argentite ore (rare, silver)',500000],
+ ['oRut','Rutile ore (rare, titanium)',250000],
+ ['oBau','Bauxite ore (rare, aluminum)',150000],
+ ['oCha','Chalcopyrite ore (copper)',75000],
+ ['oHem','Hematite ore (iron)',40000],
+ ['oCoal','Coal',30000],
+ ['oWat','Water',20000],
+ ['oClay','Clay',15000],
+ ['oSto','Stone',10000]];
+const OSIZE=[['0.5','Small'],['1','Medium'],['2','Large'],['4','Huge']];
+const KEY='fg-price-calc-v9';
 let blds=[],step=0;
 let C={},items=[],iAuto=true,tAuto=true;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -385,7 +404,8 @@ $('bigm').innerHTML=BIG.map((m,i)=>`<div class="mrow"><span><b>${m[0]}</b><small
 const RANGE={dNew:[15,25],dFirst:[5,15],dLoyal:[20,30],dSecond:[10,25],dTent:[15,30],dPub:[5,15]};
 const pctBox=(id,val,lo,hi,lab)=>`<div class="grid" style="margin:0 0 8px 32px;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:end"><label>${lab}<input id="${id}" type="number" min="0" max="100" value="${val}"></label><p class="hint" style="margin:0 0 10px">Suggested: about ${val}%. Usual range ${lo} to ${hi}%.</p></div>`;
 $('discs').innerHTML=DISC.map(d=>`<div class="disc"><label class="check"><input type="checkbox" id="${d[0]}"><span>${d[1]}${d[2]===100?' (land is free)':''}<span class="tag" id="${d[0]}T" hidden>Recommended</span><small>${d[4]}</small></span></label>${RANGE[d[0]]?pctBox(d[0]+'P',d[2],RANGE[d[0]][0],RANGE[d[0]][1],d[3]==='land'?'% off the land':'% off'):''}${d[0]==='dTent'?pctBox('rTentReb',10,5,15,'Or give-back rebate, % of land'):''}${d[0]==='dRent'?`<label style="margin:0 0 8px 32px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label>`:''}</div>`).join('');
-const fields=['psize','w','l','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'));
+$('ores').innerHTML=ORES.map(o=>`<div class="mrow"><label class="check" style="min-height:36px"><input type="checkbox" id="${o[0]}"><span>${o[1]}<small style="display:block;color:var(--mute);font-weight:400">about ${fmt(o[2])} SC for a medium deposit</small></span></label><select id="${o[0]}S" aria-label="${o[1]} size">${OSIZE.map(z=>`<option value="${z[0]}"${z[0]==='1'?' selected':''}>${z[1]}</option>`).join('')}</select></div>`).join('');
+const fields=['psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
 const defaults={};
 fields.forEach(f=>{const e=$(f);defaults[f]=e.type==='checkbox'?e.checked:e.value});
 const newB=()=>({mat:'planks',size:'exact',blocks:150,floors:4,furn:'basic',});
@@ -417,7 +437,11 @@ function calc(){
  const exact=$('psize').value==='exact';
  $('wl1').style.display=$('wl2').style.display=exact?'':'none';
  const m2=exact?Math.max(0,v('w'))*Math.max(0,v('l'))*16:v('psize');
- const land=m2*v('rLand')*(1+v('dep')*v('rDep')/100)*($('ptype').value==='business'?1.2:1);
+ const dk=$('depKnown').value;
+ $('depL').style.display=dk==='unknown'?'':'none';$('oreBox').style.display=dk==='known'?'':'none';
+ const land=m2*v('rLand')*(1+(dk==='unknown'?v('dep'):0)*v('rDep')/100)*($('ptype').value==='business'?1.2:1);
+ const depVal=dk==='known'?ORES.reduce((t,o)=>t+($(o[0]).checked?o[2]*v(o[0]+'S')*v('rOre')/100:0),0):0;
+ ORES.forEach(o=>{$(o[0]+'S').disabled=!$(o[0]).checked});
  let shell=0,furn=0;
  blds.forEach(b=>{const fl=Math.max(1,Number(b.floors)||1);const st=STYLE[b.mat]||STYLE.planks;const n=b.size==='exact'?(Number(b.blocks)||0):Number(b.size)||0;shell+=n*st[1]*(1+Math.max(0,fl-4)*.15);furn+=(FURN[b.furn]||0)*fl});
  const pt=$('ptype').value,fin=$('wipFin').value,pct=Math.min(100,Math.max(0,v('wipPct')));
@@ -428,10 +452,10 @@ function calc(){
  $('wipHint').textContent=pt!=='wip'?'':fin==='buyer'?`Enter the building as it will look finished in step 2. The price counts ${Math.round(pct)}% of it, and the buyer pays for the rest themselves.`:fin==='ours'?'Enter the building as it will look finished in step 2. It is priced as finished, since the society pays to complete it before handover. Rent starts once it is done.':'The building is left out, so this is priced as land only.';
  const mach=$('mExact').value!==''?v('mExact'):BIG.reduce((t,m,i)=>t+Math.round(v('bm'+i))*m[1],0)+v('mSmall')*3000;
  const goods=($('gExact').value!==''?v('gExact'):GOODS[v('gAmt')][v('gVal')])+v('crop')*15000;
- const base=land+shell+furn+mach+goods;
+ const base=land+shell+furn+mach+goods+depVal;
  const built=shell+furn+mach+goods>0;
  const adj=1+Number($('loc').value)+Number($('cond').value)+($('pow').checked?.05:0);
- const list=r5(built?base*(1+v('rPrem')/100)*adj:land*adj);
+ const list=r5((built?(base-depVal)*(1+v('rPrem')/100):land)*adj+depVal);
  const floor=Math.max(base,m2*v('rFloor'));
  const canRent=blds.length>0&&shell>0&&pt!=='empty'&&(pt!=='wip'||fin==='ours');
  const rent=canRent?Math.max(20,Math.round(list/(v('rRent')||2500)/5)*5):0;
@@ -454,7 +478,7 @@ function calc(){
  $('area').textContent=`${m2.toLocaleString()} m². Land alone: ${fmt(land)} SC.`;
  $('list').textContent=fmt(list)+' SC';
  $('baseLine').textContent=`Full price to list in-game. Base value ${fmt(base)} SC.`;
- const parts=[['Land',land,'#5c9bff'],['Buildings',shell+furn,'#9d8cff'],['Machines',mach,'#ff8cc6'],['Goods and crops',goods,'#ffd36e']];
+ const parts=[['Land',land,'#5c9bff'],['Deposits',depVal,'#6ee7b7'],['Buildings',shell+furn,'#9d8cff'],['Machines',mach,'#ff8cc6'],['Goods and crops',goods,'#ffd36e']];
  const tot=base||1;
  $('bar').innerHTML=parts.map(p=>`<span style="width:${p[1]/tot*100}%;background:${p[2]}"></span>`).join('');
  $('legend').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('');
