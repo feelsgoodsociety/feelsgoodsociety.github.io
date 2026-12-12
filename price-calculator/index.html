@@ -179,7 +179,6 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <label>Build-time premium, %<input id="rPrem" type="number" value="35"></label>
 <label>Rent per tau: list price ÷<input id="rRent" type="number" value="2500"></label>
 <label>Land floor, SC per m²<input id="rFloor" type="number" value="100"></label>
-<label>Tent plot give-back rebate, % of land<input id="rTentReb" type="number" value="10"></label>
 </div>
 <p class="hint">Building costs per block come from Marketplace prices on Dec 12, 2026, for a 4-floor building; taller ones add 15% per extra floor. Rent is charged per tau (1 in-game day = 1 real hour). Changes are saved in this browser only.</p>
 </details>
@@ -256,13 +255,13 @@ const DISC=[
  ['dNew','New player skipping the free plot',20,'all','Thanks them for not taking a free plot.',['newc']],
  ['dFirst','First-time buyer',10,'all','Their first property in Feels Good.',['first','newc']],
  ['dLoyal','Loyal member, first pick',25,'all','For long-time members like Willie, Ophina, Necrose and PanZ.',['loyal']],
- ['dSecond','Second plot (land only)',20,'land','Takes 20% off the land part only.',['second']],
+ ['dSecond','Second plot (land only)',20,'land','Takes a cut off the land part only. Buildings stay full price.',['second']],
  ['dTentFree','Free newcomer plot',100,'land','Every seed new to the society gets 1 free claimable plot, the one where it placed its frontier tent. Land only: buildings and goods are still charged.',['tentFree']],
  ['dTent','Tent plot discount',20,'land','For later plots where a new seed placed its tent. They empty the tent, delete it, then buy the plot at this price or give it back for the rebate shown under Buy.',['tentExtra']],
  ['dPub','Runs a public service',10,'all','Food, water, medical or power for the society.',[]],
  ['dRent','Rent-then-buy credit',0,'credit','Half the rent they already paid comes off the price.',[]]
 ];
-const KEY='fg-price-calc-v7';
+const KEY='fg-price-calc-v8';
 let blds=[],step=0;
 let C={},items=[],iAuto=true,tAuto=true;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -383,8 +382,10 @@ async function offer(blob,name){
 const fname=ext=>`invoice-${($('iBuyer').value||'buyer').replace(/[^\w-]+/g,'_')}-${$('iDate').value||today()}.${ext}`;
 
 $('bigm').innerHTML=BIG.map((m,i)=>`<div class="mrow"><span><b>${m[0]}</b><small>about ${fmt(m[1])} SC each</small></span><select id="bm${i}" aria-label="${m[0]} count">${COUNT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`).join('');
-$('discs').innerHTML=DISC.map(d=>`<div class="disc"><label class="check"><input type="checkbox" id="${d[0]}"><span>${d[1]}${d[2]?` (${d[2]}% off)`:''}<span class="tag" id="${d[0]}T" hidden>Recommended</span><small>${d[4]}</small></span></label>${d[0]==='dRent'?`<label style="margin:0 0 8px 32px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label>`:''}</div>`).join('');
-const fields=['psize','w','l','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]));
+const RANGE={dNew:[15,25],dFirst:[5,15],dLoyal:[20,30],dSecond:[10,25],dTent:[15,30],dPub:[5,15]};
+const pctBox=(id,val,lo,hi,lab)=>`<div class="grid" style="margin:0 0 8px 32px;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:end"><label>${lab}<input id="${id}" type="number" min="0" max="100" value="${val}"></label><p class="hint" style="margin:0 0 10px">Suggested: about ${val}%. Usual range ${lo} to ${hi}%.</p></div>`;
+$('discs').innerHTML=DISC.map(d=>`<div class="disc"><label class="check"><input type="checkbox" id="${d[0]}"><span>${d[1]}${d[2]===100?' (land is free)':''}<span class="tag" id="${d[0]}T" hidden>Recommended</span><small>${d[4]}</small></span></label>${RANGE[d[0]]?pctBox(d[0]+'P',d[2],RANGE[d[0]][0],RANGE[d[0]][1],d[3]==='land'?'% off the land':'% off'):''}${d[0]==='dTent'?pctBox('rTentReb',10,5,15,'Or give-back rebate, % of land'):''}${d[0]==='dRent'?`<label style="margin:0 0 8px 32px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label>`:''}</div>`).join('');
+const fields=['psize','w','l','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'));
 const defaults={};
 fields.forEach(f=>{const e=$(f);defaults[f]=e.type==='checkbox'?e.checked:e.value});
 const newB=()=>({mat:'planks',size:'exact',blocks:150,floors:4,furn:'basic',});
@@ -439,8 +440,9 @@ function calc(){
  const on=DISC.filter(d=>$(d[0]).checked);
  let pctAll=0,cut=0,landCut=0;const lines=[];
  on.forEach(d=>{
-  if(d[3]==='all'){pctAll+=d[2];cut+=list*d[2]/100;lines.push([d[1]+` (${d[2]}%)`,list*d[2]/100])}
-  else if(d[3]==='land'){const c=land*(1+(built?v('rPrem')/100:0))*d[2]/100;cut+=c;landCut+=Math.min(c,land);lines.push([d[1]+(d[2]<100?` (${d[2]}% of land)`:''),c])}
+  const P=RANGE[d[0]]?Math.min(100,Math.max(0,v(d[0]+'P'))):d[2];
+  if(d[3]==='all'){pctAll+=P;cut+=list*P/100;lines.push([d[1]+` (${P}%)`,list*P/100])}
+  else if(d[3]==='land'){const c=land*(1+(built?v('rPrem')/100:0))*P/100;cut+=c;landCut+=Math.min(c,land);lines.push([d[1]+(P<100?` (${P}% of land)`:''),c])}
   else if(d[3]==='credit'&&v('paid')>0){cut+=v('paid')/2;lines.push(['Rent-then-buy credit',v('paid')/2])}
  });
  const fl2=Math.max(0,floor-landCut);
