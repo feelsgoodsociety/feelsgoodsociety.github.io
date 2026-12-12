@@ -43,11 +43,46 @@ button{font:700 15px Nunito,system-ui,sans-serif;border:0;border-radius:999px;pa
 button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
 button.x{background:transparent;color:var(--pink);padding:6px 10px;min-height:36px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}.tools button{padding:6px 14px;min-height:38px}button:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;padding:9px 14px;font:700 15px Nunito,system-ui,sans-serif;min-height:44px;cursor:pointer;transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--blue)}
+.chip.on,.tog:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.sm{padding:5px 10px;min-height:36px;font-size:14px;border-radius:10px}
+.chip:disabled{opacity:.4}
+.tog{position:relative}.tog input{position:absolute;opacity:0;pointer-events:none;width:1px;min-height:0;height:1px;margin:0;padding:0;left:0;top:0}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tpl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px;min-height:110px}
+.tpl:hover{border-color:var(--pink)}
+.tpl span{font-size:30px;line-height:1.1}.tpl small{color:var(--mute);font-weight:600}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));transition:width .3s}
+.prog-l{font-weight:700;color:var(--mute);font-size:14px}
+.tools{align-items:center}
+.rv{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;font-weight:600}
+.rv:hover{background:var(--field)}
+.rv span:first-child{color:var(--mute);font-size:14px}
+.rv .fl{color:var(--pink);font-size:13px;display:block}
+.rv em{font-style:normal;color:var(--blue);font-weight:800}
+.dchip{border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.dchip:has(input:checked){border-color:var(--blue)}
+.dchip .pbox{display:none;margin:8px 0 2px}
+.dchip:has(input:checked) .pbox{display:grid}
+.ore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ore .osz{display:none}.ore:has(input:checked) .osz{display:flex}
+#sticky{display:none}
+@media(max-width:860px){#sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#1a1540;color:#fff;padding:10px 16px;gap:16px;align-items:center;box-shadow:0 -4px 16px #0004}
+#sticky div{display:flex;flex-direction:column}#sticky small{color:#c9c0ea;font-size:12px}#sticky b{font:800 20px "Baloo 2",system-ui,sans-serif}#sticky button{margin-left:auto;background:#ff8cc6;color:#1a1540}
+body{padding-bottom:80px}}
+.share{display:grid;gap:12px;margin-top:6px}.share>div{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:12px;align-items:center}.share .hint{margin:0}@media(max-width:600px){.share>div{grid-template-columns:minmax(0,1fr)}}
+.dbox{width:22px;height:22px;border:2px solid var(--mute);border-radius:6px;flex:none;display:inline-grid;place-items:center;color:#fff;font-size:14px}.dchip:has(input:checked) .dbox{background:var(--blue);border-color:var(--blue)}.dchip:has(input:checked) .dbox::after{content:"✓"}
+.tag[hidden]{display:none}
+label>.chips{margin-top:6px}
 .nav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 0}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .mrow span b{display:block}.mrow span small{color:var(--mute)}
 .mrow select{margin:0}
+select[data-chips],select.chipme{display:none}
 [data-step]{display:none}[data-step].show{display:block}
 aside{position:sticky;top:12px;align-self:start}
 .price{background:#1a1540;color:#f2efff;border:0}
@@ -73,109 +108,138 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <body>
 <header><div>
 <h1>Feels Good property price calculator</h1>
-<p>Walk through the plot one step at a time. Exact numbers are best, but rough guesses work too. The buy and rent prices on the right update as you go.</p>
+<p>Tap through a few quick questions. Rough guesses are fine. Your buy and rent prices update as you go.</p>
 </div></header>
 <main>
 <div>
 <section>
-<div class="tools"><button class="ghost" id="undo" type="button">↶ Undo</button><button class="ghost" id="redo" type="button">↷ Redo</button><button class="ghost" id="clear" type="button">Clear all answers</button></div>
-<div class="steps" id="steps"></div>
+<div class="tools"><span class="prog-l" id="progL"></span><span style="flex:1"></span><button class="ghost" id="undo" type="button">↶ Undo</button><button class="ghost" id="redo" type="button">↷ Redo</button><button class="ghost" id="clear" type="button">Clear</button></div>
+<div class="prog"><span id="progBar"></span></div>
+<div class="steps" id="steps" hidden></div>
 
 <div data-step="0">
-<h2>1. The plot</h2>
-<p class="lead">Click the plot in the Land Manager. Its card shows the size, like "4x6, 384m²". Type the two numbers below.</p>
-<div class="grid">
-<label>Plot size<select id="psize">
-<option value="exact">I have the size from the plot card</option>
-<option value="384">Not sure: small (about 400 m²)</option>
-<option value="1024">Not sure: medium (about 1,000 m²)</option>
-<option value="2048">Not sure: large (about 2,000 m²)</option>
-<option value="4784">Not sure: huge (about 4,800 m²)</option>
-</select></label>
+<h2>Let's price a property 👋</h2>
+<p class="lead">Pick the closest match. It fills in every step for you, then you just tweak what's different.</p>
+<div class="tpls">
+<button class="tpl" type="button" data-tpl="empty"><span>🌱</span><b>Empty plot</b><small>Land only</small></button>
+<button class="tpl" type="button" data-tpl="starter"><span>🏡</span><b>Starter home</b><small>Small house, some furniture</small></button>
+<button class="tpl" type="button" data-tpl="rental"><span>🛋️</span><b>Furnished rental</b><small>Ready to move in</small></button>
+<button class="tpl" type="button" data-tpl="business"><span>🏪</span><b>Turnkey business</b><small>Building, machines, stock</small></button>
+<button class="tpl" type="button" data-tpl="tent"><span>⛺</span><b>Tent plot</b><small>A new seed's tent spot</small></button>
+<button class="tpl" type="button" data-tpl="wip"><span>🚧</span><b>Half-built</b><small>Under construction</small></button>
+</div>
+<div class="actions" style="margin-top:14px"><button class="ghost" type="button" id="scratch">Start from scratch</button><button class="ghost" type="button" id="keep">Keep my last answers</button></div>
+</div>
+
+<div data-step="1">
+<h2>📐 How big is the plot?</h2>
+<p class="lead">Click the plot in the Land Manager. The card says something like "4x6, 384m²".</p>
+<select id="psize" data-chips>
+<option value="exact">📐 I have the size</option>
+<option value="384">Small, ~400 m²</option>
+<option value="1024">Medium, ~1,000 m²</option>
+<option value="2048">Large, ~2,000 m²</option>
+<option value="4784">Huge, ~4,800 m²</option>
+</select>
+<div class="grid" style="margin-top:12px">
 <label id="wl1">First number (the 4 in 4x6)<input id="w" type="number" min="1" value="4"></label>
 <label id="wl2">Second number (the 6 in 4x6)<input id="l" type="number" min="1" value="6"></label>
 </div>
 <p class="hint" id="area"></p>
-<div class="grid" style="margin-top:12px">
-<label>Resource deposits on the land<select id="depKnown"><option value="none">None</option><option value="unknown">Yes, but I don't know what kind</option><option value="known">Yes, and I know what kind</option></select></label>
-<label id="depL">How many deposits<select id="dep"><option value="0">Not sure</option><option value="1">1 deposit</option><option value="2">2 deposits</option><option value="3">3 or more</option></select></label>
-<label>Plot type<select id="ptype"><option value="housing">Housing</option><option value="business">Business</option><option value="empty">Empty (land only)</option><option value="unknown">Unknown</option><option value="wip">Under construction</option></select></label>
-<label>Location<select id="loc"><option value="0">Regular</option><option value="0.1">Downtown or next to a subway</option></select></label>
-<label>Condition<select id="cond"><option value="0">Good</option><option value="-0.1">Needs repairs</option></select></label>
-</div>
-<div id="oreBox" class="disc" style="margin-top:12px;padding:12px">
-<p style="margin:0 0 4px;font-weight:700">Tick every deposit on the plot, then pick its size</p>
-<p class="hint" style="margin:0 0 8px">The resource scanner or Land Manager shows what's there. Rare ores are worth far more than common ones. Size is how much is left: small, medium, large or huge.</p>
-<div id="ores"></div>
-</div>
-<div id="wipBox" class="disc" style="margin-top:12px;padding:12px">
-<p style="margin:0 0 8px;font-weight:700">Under construction</p>
-<div class="grid">
-<label>How much is built? (%)<input id="wipPct" type="number" min="0" max="100" value="50"></label>
-<label>How will it get finished?<select id="wipFin"><option value="buyer">Buyer finishes it with their own resources</option><option value="ours">We finish it with society resources</option><option value="cancel">Cancel construction, sell the land</option></select></label>
-</div>
-<p class="hint" id="wipHint"></p>
-</div>
-<label class="check"><input id="pow" type="checkbox"> Power is hooked up</label>
-</div>
-
-<div data-step="1">
-<h2>2. Buildings</h2>
-<p class="lead">Add each building on the plot. In Build Mode the top corner shows the style, blocks and floors, like "Wooden Planks, Blocks: 150/150, Floors: 4/4". Use the first number of each. A rough size is fine if you can't check.</p>
-<p class="hint" id="emptyNote" style="color:var(--pink)">You picked "Empty" in step 1, so buildings here are left out of the price.</p>
-<div id="blds"></div>
-<button class="ghost" id="addB" type="button">Add another building</button>
 </div>
 
 <div data-step="2">
-<h2>3. Machines</h2>
-<p class="lead">A few machines are worth a lot, so they get their own line. Pick a number, or a rough amount if you're not sure.</p>
-<div id="bigm"></div>
-<h3>Everyday machines</h3>
-<p class="hint" style="margin-top:0">Benches, saws, looms, pumps, stoves, generators and chemistry stations. Most sell for 200 to 8,000 SC.</p>
-<div class="grid" style="margin-top:8px">
-<label>How many<select id="mSmall"><option value="0">None</option><option value="5">A few (about 5)</option><option value="12">Some (about 12)</option><option value="25">Lots (about 25)</option><option value="50">A whole factory (about 50)</option></select></label>
-<label>Or exact machine total (SC)<input id="mExact" type="number" min="0" placeholder="Optional"></label>
+<h2>🏷️ What kind of plot?</h2>
+<select id="ptype" data-chips><option value="housing">🏠 Housing</option><option value="business">🏪 Business</option><option value="empty">🌱 Empty</option><option value="unknown">❓ Not sure</option><option value="wip">🚧 Under construction</option></select>
+<div id="wipBox" class="disc" style="margin-top:12px;padding:12px">
+<p style="margin:0 0 8px;font-weight:700">How far along is it?</p>
+<label style="max-width:200px">% built<input id="wipPct" type="number" min="0" max="100" value="50"></label>
+<p style="margin:12px 0 8px;font-weight:700">Who finishes it?</p>
+<select id="wipFin" data-chips><option value="buyer">🧱 Buyer finishes it</option><option value="ours">🏛️ We finish it</option><option value="cancel">✖️ Cancel the build</option></select>
+<p class="hint" id="wipHint"></p>
 </div>
+<h3>Where is it?</h3>
+<select id="loc" data-chips><option value="0">📍 Regular spot</option><option value="0.1">🚇 Downtown or by a subway</option></select>
+<h3>What shape is it in?</h3>
+<select id="cond" data-chips><option value="0">✨ Good</option><option value="-0.1">🔧 Needs repairs</option></select>
+<div class="chips" style="margin-top:12px"><label class="chip tog"><input id="pow" type="checkbox"> ⚡ Power is hooked up</label></div>
 </div>
 
 <div data-step="3">
-<h2>4. Goods and crops</h2>
-<p class="lead">What's left in storage and growing in the fields? Rare items (duck drones, MTUs, books, rare ores) go to the Treasury before listing, so leave them out.</p>
-<div class="grid">
-<label>Goods in storage<select id="gAmt"><option value="0">None</option><option value="1">A little</option><option value="2">A medium amount</option><option value="3">A lot</option></select></label>
-<label>What kind of goods<select id="gVal"><option value="0">Common, cheap stuff</option><option value="1">Valuable stuff</option></select></label>
-<label>Or exact goods total (SC)<input id="gExact" type="number" min="0" placeholder="Optional"></label>
+<h2>⛏️ Any resource deposits?</h2>
+<p class="lead">The resource scanner or Land Manager shows what's on the land.</p>
+<select id="depKnown" data-chips><option value="none">🚫 None</option><option value="unknown">🤷 Yes, not sure what</option><option value="known">🔍 Yes, I know what</option></select>
+<div id="depL" style="margin-top:12px"><h3>How many?</h3><select id="dep" data-chips><option value="0">Not sure</option><option value="1">1</option><option value="2">2</option><option value="3">3 or more</option></select></div>
+<div id="oreBox" style="margin-top:12px">
+<p class="hint" style="margin:0 0 8px">Tap each one that's there, then pick how much is left. Rare ores are worth a lot more.</p>
+<div id="ores"></div>
 </div>
-<div class="grid" style="margin-top:12px">
-<label>Crops in the fields<select id="crop"><option value="0">None</option><option value="2">A small patch (about 2 full tiles)</option><option value="5">A few fields (about 5 tiles)</option><option value="10">A big farm (about 10 tiles)</option><option value="20">A huge farm (about 20 tiles)</option></select></label>
-</div>
-<p class="hint">A full crop tile (about 12k flaxa) counts as 15,000 SC.</p>
 </div>
 
 <div data-step="4">
-<h2>5. Who's buying or renting?</h2>
-<p class="lead">Pick the buyer and the recommended discounts tick themselves. Untick any you don't want, or leave the buyer as "Anyone" for the full price.</p>
-<label>Buyer<select id="who">
-<option value="none">Anyone / not sure yet (full price)</option>
-<option value="newc">New player skipping the free starter plot</option>
-<option value="first">Member buying their first property</option>
-<option value="loyal">Loyal long-time member, first pick</option>
-<option value="second">Member who already owns a plot</option>
-<option value="tentFree">Seed new to Feels Good, first tent plot (free)</option>
-<option value="tentExtra">New seed's tent plot, but not their first</option>
-</select></label>
-<div id="discs" style="margin-top:12px"></div>
-<p class="hint">Discounts add up but never go below the "lowest we go" price. Give them on Discord only. The in-game listing stays at full price.</p>
+<h2>🏠 What's built on it?</h2>
+<p class="lead">In Build Mode the corner shows "Wooden Planks, Blocks: 150/150, Floors: 4/4". Not sure? Pick a rough size.</p>
+<p class="hint" id="emptyNote" style="color:var(--pink)">This is an empty plot, so buildings are left out of the price.</p>
+<div id="blds"></div>
+<button class="ghost" id="addB" type="button">➕ Add another building</button>
 </div>
 
 <div data-step="5">
-<h2>6. Your prices</h2>
-<p class="lead">All done. The prices are on the right (or below on a phone). Copy the Discord post to list it.</p>
-<div class="actions">
-<button id="copy" type="button">Copy Discord post</button>
-<button class="ghost" id="reset" type="button">Start a new property</button>
+<h2>⚙️ Machines</h2>
+<h3 style="margin-top:4px">Everyday machines (benches, saws, stoves, generators)</h3>
+<select id="mSmall" data-chips><option value="0">None</option><option value="5">A few (~5)</option><option value="12">Some (~12)</option><option value="25">Lots (~25)</option><option value="50">A factory (~50)</option></select>
+<h3>Any big, pricey machines?</h3>
+<p class="hint" style="margin-top:0">Kilns, grinders, brick furnaces, 3D printers, growboxes and the like.</p>
+<select id="bigAny" data-chips><option value="no">No</option><option value="yes">Yes</option></select>
+<div id="bigm" style="margin-top:10px"></div>
+<details style="margin-top:14px"><summary>I know the exact machine value</summary><label style="margin-top:8px;max-width:260px">Exact machine total (SC)<input id="mExact" type="number" min="0" placeholder="Optional"></label></details>
 </div>
+
+<div data-step="6">
+<h2>📦 Goods and crops</h2>
+<p class="hint" id="skipNote" style="color:var(--pink)"></p>
+<p class="lead">Rare items (duck drones, MTUs, books) go to the Treasury before listing, so leave them out.</p>
+<h3 style="margin-top:4px">Stuff in storage</h3>
+<select id="gAmt" data-chips><option value="0">None</option><option value="1">A little</option><option value="2">Some</option><option value="3">A lot</option></select>
+<div id="gValW"><h3>Mostly…</h3>
+<select id="gVal" data-chips><option value="0">🪵 Common, cheap</option><option value="1">💎 Valuable</option></select></div>
+<h3>Crops in the fields</h3>
+<select id="crop" data-chips><option value="0">None</option><option value="2">🌿 Small patch</option><option value="5">🌾 A few fields</option><option value="10">🚜 Big farm</option><option value="20">🌻 Huge farm</option></select>
+<details style="margin-top:14px"><summary>I know the exact goods value</summary><label style="margin-top:8px;max-width:260px">Exact goods total (SC)<input id="gExact" type="number" min="0" placeholder="Optional"></label></details>
+</div>
+
+<div data-step="7">
+<h2>🤝 Who's buying or renting?</h2>
+<p class="lead">Pick one and the right discounts switch on. Tap a discount to turn it on or off.</p>
+<select id="who" data-chips>
+<option value="none">🙂 Anyone (full price)</option>
+<option value="newc">🆕 New player, skipped free plot</option>
+<option value="first">🔑 First property</option>
+<option value="loyal">💖 Loyal member</option>
+<option value="second">➕ Already owns a plot</option>
+<option value="tentFree">⛺ New seed, first tent plot</option>
+<option value="tentExtra">⛺ Extra tent plot</option>
+</select>
+<h3>Discounts</h3>
+<div id="discs"></div>
+<p class="hint">Discounts add up but never go below the lowest price. Give them on Discord only. The in-game listing stays at full price.</p>
+</div>
+
+<div data-step="8">
+<h2>✅ Quick check</h2>
+<p class="lead">Here's everything you entered. Tap any row to change it.</p>
+<div id="review"></div>
+</div>
+
+<div data-step="9">
+<h2>🎉 Your prices</h2>
+<p class="lead">Share it, or turn it into an invoice.</p>
+<div class="share">
+<div><button id="copy" type="button">📋 Copy for Discord</button><p class="hint">Copies the short text below (price, rent and who to message). Paste it into a Discord post or DM.</p></div>
+<div><button class="ghost" id="qlink" type="button">🔗 Copy quote link</button><p class="hint">Copies a link with all of these answers built in. Send it to another leader and it opens with everything filled in. Nothing is saved anywhere.</p></div>
+<div><button class="ghost" id="toInv" type="button">🧾 Make an invoice (PDF or image)</button><p class="hint">Builds a detailed, signed invoice or rental agreement you can download as a PDF or a picture.</p></div>
+</div>
+<div class="actions"><button class="ghost" id="reset" type="button">Start a new property</button></div>
 <div id="note"></div>
 <pre id="post"></pre>
 <details style="margin-top:16px"><summary>Tune the numbers</summary>
@@ -191,16 +255,16 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 </details>
 </div>
 
-<div data-step="6">
-<h2>7. Invoice</h2>
+<div data-step="10">
+<h2>🧾 Invoice</h2>
 <p class="lead">Make an invoice for the buyer or renter. Everything below can be edited, and the preview updates as you type.</p>
 <div class="grid">
-<label>Deal<select id="iDeal"><option value="sale">Sale</option><option value="rent">Rental</option></select></label>
+<label>Deal<select id="iDeal" data-chips><option value="sale">💰 Sale</option><option value="rent">🔑 Rental</option></select></label>
 <label>Buyer's username<input id="iBuyer" placeholder="e.g. their Discord or in-game name"></label>
 <label>Property name<input id="iProp" placeholder="e.g. PXR Services"></label>
 <label>Date<input id="iDate" type="date"></label>
 <label>Invoice number<input id="iNo"></label>
-<label id="iPaidL">Payment status<select id="iPaid"><option value="unpaid">Not paid yet</option><option value="part">Partly paid</option><option value="paid">Paid in full</option></select></label>
+<label id="iPaidL">Payment status<select id="iPaid" data-chips><option value="unpaid">Not paid yet</option><option value="part">Partly paid</option><option value="paid">Paid in full</option></select></label>
 <label id="iPartL">Amount paid so far (SC)<input id="iPart" type="number" min="0"></label>
 </div>
 <h3>Lines</h3>
@@ -215,14 +279,17 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <label>Seller<input id="iSeller" value="Department of Treasury"></label>
 <label>Seller signed by<input id="iSellerSign" value="Leksi"></label>
 </div>
-<div class="actions"><button id="iPng" type="button">Download image</button><button id="iPdf" type="button">Download PDF</button><button class="ghost" id="iTermsReset" type="button">Reset terms</button></div>
+<div class="share">
+<div><button id="iPdf" type="button">📄 Download PDF</button><p class="hint">A one-page PDF to send or print.</p></div>
+<div><button id="iPng" type="button">🖼️ Download image</button><p class="hint">A PNG picture, easy to drop straight into Discord.</p></div>
+</div>
+<div class="actions"><button class="ghost" id="iTermsReset" type="button">Reset terms</button></div>
 <div id="iNote" class="hint"></div>
 <img id="iPrev" alt="Invoice preview" style="width:100%;margin-top:12px;border-radius:10px;border:1px solid var(--line);background:#fff">
 <p class="hint">If the download buttons don't work where you opened this, right-click (or long-press) the picture and save it.</p>
 </div>
 
-<div class="nav"><button class="ghost" id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
-</section>
+<div class="nav"><button class="ghost" id="back" type="button">← Back</button><button id="next" type="button">Next →</button></div></section>
 </div>
 
 <aside>
@@ -244,18 +311,19 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 </section>
 </aside>
 </main>
+<div id="sticky"><div><small>Buy</small><b id="sBuy">0</b></div><div><small>Rent / tau</small><b id="sRent">0</b></div><button type="button" id="sView">See prices</button></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const fmt=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':n>=1000?Math.round(n/1000)+'k':String(n)};
 const r5=n=>Math.round(n/5000)*5000;
-const STEPS=['Plot','Buildings','Machines','Goods','Buyer','Prices','Invoice'];
+const STEPS=['Start','Size','Type','Deposits','Buildings','Machines','Goods','Buyer','Review','Prices','Invoice'];
 const GOODS=[[0,0],[5000,25000],[20000,75000],[60000,200000]];
-const STYLE={lumber:['Raw lumber (log cabin look)',45],shack:['Wooden shack',350],planks:['Wooden planks',300],brick:['Brick',1150],plaxin:['Plaxin (white, modern)',5700],tech:['High tech (glass and steel)',13800]};
-const SIZES=[['30','Tiny, like a shed (about 30 blocks)'],['60','Small house (about 60 blocks)'],['150','Medium building (about 150 blocks)'],['300','Large building (about 300 blocks)'],['600','Huge building (about 600 blocks)'],['exact','I have the block count']];
+const STYLE={lumber:['🪵 Raw lumber',45],shack:['🛖 Wooden shack',350],planks:['🏠 Wooden planks',300],brick:['🧱 Brick',1150],plaxin:['🏢 Plaxin',5700],tech:['🏙️ High tech',13800]};
+const SIZES=[['exact','🔢 I have the block count'],['30','Tiny ~30'],['60','Small ~60'],['150','Medium ~150'],['300','Large ~300'],['600','Huge ~600']];
 const BIG=[['Rolling mill',20000],['Ceramic kiln',70000],['Stone grinder',79500],['Electronics workbench',146800],['Brick furnace',172000],['3D printer',300000],['Frontiers expedition extractor',700000],['Hydroponic growbox',1379000],['Chemical processor',1700000]];
-const COUNT=[['0','None'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['3.01','A few (about 3)'],['6','Several (about 6)'],['10','Lots (about 10)']];
+const COUNT=[['0','0'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['3.01','A few'],['6','Several'],['10','Lots']];
 const FURN={none:0,basic:3000,full:10000};
 // id, label, percent, applies to ('all' or 'land'), why, which buyers it's recommended for
 const DISC=[
@@ -280,7 +348,7 @@ const ORES=[
  ['oClay','Clay',15000],
  ['oSto','Stone',10000]];
 const OSIZE=[['0.5','Small'],['1','Medium'],['2','Large'],['4','Huge']];
-const KEY='fg-price-calc-v9';
+const KEY='fg-price-calc-v10';
 let blds=[],step=0;
 let C={},items=[],iAuto=true,tAuto=true;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -400,31 +468,48 @@ async function offer(blob,name){
 }
 const fname=ext=>`invoice-${($('iBuyer').value||'buyer').replace(/[^\w-]+/g,'_')}-${$('iDate').value||today()}.${ext}`;
 
-$('bigm').innerHTML=BIG.map((m,i)=>`<div class="mrow"><span><b>${m[0]}</b><small>about ${fmt(m[1])} SC each</small></span><select id="bm${i}" aria-label="${m[0]} count">${COUNT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`).join('');
+$('bigm').innerHTML=BIG.map((m,i)=>`<div class="ore"><span style="min-width:190px"><b>${m[0]}</b><small style="display:block;color:var(--mute)">~${fmt(m[1])} SC each</small></span><select class="chipme sm" id="bm${i}" aria-label="${m[0]} count">${COUNT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`).join('');
 const RANGE={dNew:[15,25],dFirst:[5,15],dLoyal:[20,30],dSecond:[10,25],dTent:[15,30],dPub:[5,15]};
-const pctBox=(id,val,lo,hi,lab)=>`<div class="grid" style="margin:0 0 8px 32px;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:end"><label>${lab}<input id="${id}" type="number" min="0" max="100" value="${val}"></label><p class="hint" style="margin:0 0 10px">Suggested: about ${val}%. Usual range ${lo} to ${hi}%.</p></div>`;
-$('discs').innerHTML=DISC.map(d=>`<div class="disc"><label class="check"><input type="checkbox" id="${d[0]}"><span>${d[1]}${d[2]===100?' (land is free)':''}<span class="tag" id="${d[0]}T" hidden>Recommended</span><small>${d[4]}</small></span></label>${RANGE[d[0]]?pctBox(d[0]+'P',d[2],RANGE[d[0]][0],RANGE[d[0]][1],d[3]==='land'?'% off the land':'% off'):''}${d[0]==='dTent'?pctBox('rTentReb',10,5,15,'Or give-back rebate, % of land'):''}${d[0]==='dRent'?`<label style="margin:0 0 8px 32px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label>`:''}</div>`).join('');
-$('ores').innerHTML=ORES.map(o=>`<div class="mrow"><label class="check" style="min-height:36px"><input type="checkbox" id="${o[0]}"><span>${o[1]}<small style="display:block;color:var(--mute);font-weight:400">about ${fmt(o[2])} SC for a medium deposit</small></span></label><select id="${o[0]}S" aria-label="${o[1]} size">${OSIZE.map(z=>`<option value="${z[0]}"${z[0]==='1'?' selected':''}>${z[1]}</option>`).join('')}</select></div>`).join('');
-const fields=['psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
+const pctBox=(id,val,lo,hi,lab)=>`<div class="pbox grid" style="grid-template-columns:minmax(0,140px) minmax(0,1fr);align-items:end"><label>${lab}<input id="${id}" type="number" min="0" max="100" value="${val}"></label><p class="hint" style="margin:0 0 10px">Suggested ~${val}%. Usual ${lo} to ${hi}%.</p></div>`;
+$('discs').innerHTML=DISC.map(d=>`<div class="dchip"><label class="chip tog sm" style="border:0;padding:0;background:transparent;color:inherit;min-height:36px"><input type="checkbox" id="${d[0]}"><span class="dbox"></span><b>${d[1]}${d[2]===100?' (land is free)':''}</b><span class="tag" id="${d[0]}T" hidden>Suggested</span></label><small style="display:block;color:var(--mute)">${d[4]}</small>${RANGE[d[0]]?pctBox(d[0]+'P',d[2],RANGE[d[0]][0],RANGE[d[0]][1],d[3]==='land'?'% off the land':'% off'):''}${d[0]==='dTent'?pctBox('rTentReb',10,5,15,'Or give-back rebate, % of land'):''}${d[0]==='dRent'?`<div class="pbox"><label style="max-width:220px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label></div>`:''}</div>`).join('');
+$('ores').innerHTML=ORES.map(o=>`<div class="ore"><label class="chip tog"><input type="checkbox" id="${o[0]}">${o[1]}</label><small style="color:var(--mute)">~${fmt(o[2])} medium</small><span class="osz"><select class="chipme sm" id="${o[0]}S" aria-label="${o[1]} size">${OSIZE.map(z=>`<option value="${z[0]}"${z[0]==='1'?' selected':''}>${z[1]}</option>`).join('')}</select></span></div>`).join('');
+const fields=['bigAny','psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iDate','iNo','iPaid','iPart','iTerms','iNotes','iFG','iFGRole','iSeller','iSellerSign','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
 const defaults={};
 fields.forEach(f=>{const e=$(f);defaults[f]=e.type==='checkbox'?e.checked:e.value});
 const newB=()=>({mat:'planks',size:'exact',blocks:150,floors:4,furn:'basic',});
 const opt=(list,cur)=>list.map(o=>`<option value="${o[0]}"${String(cur)===o[0]?' selected':''}>${o[1]}</option>`).join('');
 
+function skip(i){const pt=$('ptype').value;return (pt==='empty'&&(i===4||i===5))||(i===5&&blds.length===0)}
 function drawSteps(){
- $('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-go="${i}" class="${i===step?'on':i<step?'done':''}">${i+1}. ${s}</button>`).join('');
  document.querySelectorAll('[data-step]').forEach(d=>d.classList.toggle('show',Number(d.dataset.step)===step));
+ let left=0;for(let i=Math.max(step,1);i<=9;i++)if(!skip(i))left++;
+ const secs=left*15;
+ $('progBar').style.width=(step>=9?100:step/9*100)+'%';
+ $('progL').textContent=step===0?'Takes about 2 minutes':step>=10?'Invoice':step===9?'Done! 🎉':`Step ${step} of 9 · ${secs<60?'under a minute left':'about '+Math.round(secs/60)+' min left'}`;
  $('back').style.visibility=step?'visible':'hidden';
- $('next').style.display=step<STEPS.length-1?'':'none';
+ $('next').style.display=step===0||step>=STEPS.length-1?'none':'';
+ $('next').textContent=step===8?'See prices →':step===9?'Make an invoice →':'Next →';
+ const sk=[4,5].filter(skip);
+ $('skipNote').innerHTML=sk.length&&step===6?`Skipped ${sk.map(i=>STEPS[i].toLowerCase()).join(' and ')} because ${$('ptype').value==='empty'?'this is an empty plot':'there are no buildings'}. <button class="x" type="button" data-go="${sk[0]}">Go there anyway</button>`:'';
 }
+function chipify(root){
+ (root||document).querySelectorAll('select[data-chips],select.chipme').forEach(sel=>{
+  if(sel._chips&&sel._chips.isConnected)return;
+  const box=document.createElement('div');box.className='chips';
+  [...sel.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip'+(sel.classList.contains('sm')?' sm':'');b.textContent=o.textContent;b.dataset.v=o.value;b.addEventListener('click',()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))});box.appendChild(b)});
+  sel.after(box);sel._chips=box;
+ });
+}
+function syncChips(){document.querySelectorAll('select[data-chips],select.chipme').forEach(sel=>{if(!sel._chips)return;sel._chips.querySelectorAll('.chip').forEach(b=>{b.classList.toggle('on',b.dataset.v===sel.value);b.disabled=sel.disabled})})}
 function drawB(){
- $('blds').innerHTML=blds.map((b,i)=>`<div class="bld"><div class="top">Building ${i+1}<button class="x" type="button" data-del="${i}">Remove</button></div><div class="grid">
- <label>Style (the name at the top)<select data-i="${i}" data-k="mat">${opt(Object.entries(STYLE).map(([k,v])=>[k,v[0]]),b.mat)}</select></label>
- <label>How big<select data-i="${i}" data-k="size">${opt(SIZES,b.size)}</select></label>
- ${b.size==='exact'?`<label>Blocks (the 150 in 150/150)<input type="number" min="1" data-i="${i}" data-k="blocks" value="${b.blocks}"></label>`:''}
- <label>Floors (the 4 in 4/4)<input type="number" min="1" max="25" data-i="${i}" data-k="floors" value="${b.floors}"></label>
- <label>Furnished<select data-i="${i}" data-k="furn">${opt([['none','Empty'],['basic','Some furniture'],['full','Fully furnished']],b.furn)}</select></label>
+ $('blds').innerHTML=blds.map((b,i)=>`<div class="bld"><div class="top">Building ${i+1}<button class="x" type="button" data-del="${i}">Remove</button></div><div>
+ <label>Style (the name at the top)<select class="chipme" data-i="${i}" data-k="mat">${opt(Object.entries(STYLE).map(([k,v])=>[k,v[0]]),b.mat)}</select></label>
+ <label>How big<select class="chipme" data-i="${i}" data-k="size">${opt(SIZES,b.size)}</select></label>
+ <div class="grid" style="margin-top:10px">${b.size==='exact'?`<label>Blocks (the 150 in 150/150)<input type="number" min="1" data-i="${i}" data-k="blocks" value="${b.blocks}"></label>`:''}
+ <label>Floors (the 4 in 4/4)<input type="number" min="1" max="25" data-i="${i}" data-k="floors" value="${b.floors}"></label></div>
+ <label style="margin-top:10px">Furnished?<select class="chipme" data-i="${i}" data-k="furn">${opt([['none','🚫 Empty'],['basic','🪑 Some'],['full','🛋️ Fully furnished']],b.furn)}</select></label>
  </div></div>`).join('')||'<p class="hint">No buildings. Bare plots can only be sold, not rented.</p>';
+ chipify($('blds'));
 }
 function recommend(){
  const w=$('who').value;
@@ -449,8 +534,9 @@ function calc(){
  $('emptyNote').style.display=pt==='empty'?'':'none';
  if(pt==='empty'||(pt==='wip'&&fin==='cancel')){shell=0;furn=0}
  else if(pt==='wip'&&fin==='buyer'){shell*=pct/100;furn=0}
- $('wipHint').textContent=pt!=='wip'?'':fin==='buyer'?`Enter the building as it will look finished in step 2. The price counts ${Math.round(pct)}% of it, and the buyer pays for the rest themselves.`:fin==='ours'?'Enter the building as it will look finished in step 2. It is priced as finished, since the society pays to complete it before handover. Rent starts once it is done.':'The building is left out, so this is priced as land only.';
- const mach=$('mExact').value!==''?v('mExact'):BIG.reduce((t,m,i)=>t+Math.round(v('bm'+i))*m[1],0)+v('mSmall')*3000;
+ $('wipHint').textContent=pt!=='wip'?'':fin==='buyer'?`Enter the building as it will look finished. The price counts ${Math.round(pct)}% of it, and the buyer pays for the rest themselves.`:fin==='ours'?'Enter the building as it will look finished. It is priced as finished, since the society pays to complete it before handover. Rent starts once it is done.':'The building is left out, so this is priced as land only.';
+ const big=$('bigAny').value==='yes';$('bigm').style.display=big?'':'none';$('gValW').style.display=$('gAmt').value==='0'?'none':'';
+ const mach=$('mExact').value!==''?v('mExact'):(big?BIG.reduce((t,m,i)=>t+Math.round(v('bm'+i))*m[1],0):0)+v('mSmall')*3000;
  const goods=($('gExact').value!==''?v('gExact'):GOODS[v('gAmt')][v('gVal')])+v('crop')*15000;
  const base=land+shell+furn+mach+goods+depVal;
  const built=shell+furn+mach+goods>0;
@@ -483,7 +569,7 @@ function calc(){
  $('bar').innerHTML=parts.map(p=>`<span style="width:${p[1]/tot*100}%;background:${p[2]}"></span>`).join('');
  $('legend').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('');
  $('buyRows').innerHTML=[['Build-time premium',built?fmt(list-base)+' SC':'None, nothing built'],['Lowest we go',fmt(floor)+' SC']].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
- $('buyDisc').innerHTML=on.length&&cut>0?lines.map(l=>`<div class="row"><span>${l[0]}</span><b>−${fmt(l[1])} SC</b></div>`).join('')+`<div class="offer"><span>Their price${capped?' (stopped at lowest we go)':''}</span><b>${fmt(yours)} SC</b></div>`:'<p class="sub" style="margin-top:10px">No discounts ticked. Pick a buyer in step 5 to see their price.</p>';
+ $('buyDisc').innerHTML=on.length&&cut>0?lines.map(l=>`<div class="row"><span>${l[0]}</span><b>−${fmt(l[1])} SC</b></div>`).join('')+`<div class="offer"><span>Their price${capped?' (stopped at lowest we go)':''}</span><b>${fmt(yours)} SC</b></div>`:'<p class="sub" style="margin-top:10px">No discounts ticked. Pick a buyer to see their price.</p>';
  if($('who').value==='tentExtra')$('buyDisc').innerHTML+=`<div class="offer"><span>Or they give the plot back: rebate (${v('rTentReb')}% of land)</span><b>${fmt(land*v('rTentReb')/100)} SC</b></div>`;
  if(rent){
   const term=rent*24*28;
@@ -501,6 +587,9 @@ function calc(){
  $('post').textContent=`For ${rent?'sale or rent':'sale'}: ${m2.toLocaleString()} m² ${pt==='business'?'business ':pt==='housing'?'housing ':''}plot${pt==='wip'&&fin!=='cancel'?` (building ${fin==='ours'?'finished by us before handover':Math.round(pct)+'% built, buyer finishes it'})`:''}${what?' with '+what:''}.\nBuy: ${fmt(list)} SC${disc?`, your price ${fmt(yours)} SC`:''}.${rent?`\nRent: ${fmt(rent)} SC per tau, about ${fmt(rent*24)} SC a real day${rentPct>0?` (your price ${fmt(yrent)} SC per tau for the first 4 weeks)`:''}.`:''}\nMessage wubbumz or Leksi to ask about it.`;
  C={list,yours,lines,cut,floor,rent,yrent,rentPct,m2,pt,fin,pct,nb,mach,goods,disc,capped};
  invSync();
+ review({m2,exact,dk,pt,fin,pct,mach,goods,depVal,shell,furn,on,yours,list,rent});
+ $('sBuy').textContent=fmt(on.length?yours:list);$('sRent').textContent=rent?fmt(on.length?yrent:rent):'Sale only';
+ syncChips();drawSteps();
  save();
 }
 
@@ -508,20 +597,56 @@ function snap(){const s={};fields.forEach(f=>{const e=$(f);s[f]=e.type==='checkb
 let hist=[],pos=-1,timer=0;
 function record(){clearTimeout(timer);const j=JSON.stringify(snap());if(hist[pos]!==j){hist=hist.slice(0,pos+1);hist.push(j);if(hist.length>100)hist.shift();pos=hist.length-1}btns()}
 function btns(){$('undo').disabled=pos<=0;$('redo').disabled=pos>=hist.length-1}
-function restore(j){const s=JSON.parse(j);fields.forEach(f=>{const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]});blds=JSON.parse(JSON.stringify(s.blds));items=JSON.parse(JSON.stringify(s.items||[]));iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;drawItems();drawB();markRec();calc();btns()}
+function restore(j){const s=JSON.parse(j);fields.forEach(f=>{if(!(f in s))return;const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]});blds=JSON.parse(JSON.stringify(s.blds));items=JSON.parse(JSON.stringify(s.items||[]));iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;drawItems();drawB();markRec();calc();btns()}
 function save(){clearTimeout(timer);timer=setTimeout(record,500);if(hist.length&&JSON.stringify(snap())!==hist[pos]){$('undo').disabled=false;$('redo').disabled=true}try{const s=snap();s.step=step;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return false;fields.forEach(f=>{if(f in s){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});blds=Array.isArray(s.blds)?s.blds:[];items=Array.isArray(s.items)?s.items:[];iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;step=Math.min(STEPS.length-1,Math.max(0,Number(s.step)||0));return true}catch(e){return false}}
 function setB(t){if(t.dataset.i===undefined)return false;const b=blds[t.dataset.i];b[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;return t.dataset.k==='size'}
 
+const otext=id=>{const e=$(id);return e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].textContent:''};
+function review(o){
+ const rows=[];
+ rows.push(['Plot size',`${o.m2.toLocaleString()} m²${o.exact?'':' (estimate)'}`,1,o.m2<=0?'Add the plot size':'']);
+ rows.push(['Plot type',otext('ptype')+(o.pt==='wip'?`, ${Math.round(o.pct)}% built, ${otext('wipFin').replace(/^\S+\s/,'')}`:''),2,o.pt==='unknown'?'Not sure, so priced like housing':(o.pt==='wip'&&$('wipPct').value==='')?'Add how much is built':'']);
+ rows.push(['Location and shape',[otext('loc'),otext('cond'),$('pow').checked?'⚡ Powered':'No power'].join(' · '),2,'']);
+ const ores=ORES.filter(x=>$(x[0]).checked).map(x=>x[1].split(' (')[0]+' ('+otext(x[0]+'S').toLowerCase()+')');
+ rows.push(['Deposits',o.dk==='none'?'None':o.dk==='unknown'?`${otext('dep')} (type unknown)`:(ores.join(', ')||'None picked'),3,o.dk==='known'&&!ores.length?'Pick which deposits':'']);
+ const bad=blds.some(b=>b.size==='exact'&&!(Number(b.blocks)>0));
+ rows.push(['Buildings',o.pt==='empty'?'Skipped (empty plot)':blds.length?blds.map(b=>`${(STYLE[b.mat]||STYLE.planks)[0]}, ${b.size==='exact'?b.blocks+' blocks':otext2(SIZES,b.size)}, ${b.floors} floor${b.floors==1?'':'s'}`).join('; '):'None',4,bad?'Add the block count':(o.pt!=='empty'&&!blds.length?'No buildings, so it can only be sold':'')]);
+ rows.push(['Machines',skip(5)?'Skipped':(o.mach?`About ${fmt(o.mach)} SC`:'None'),5,'']);
+ rows.push(['Goods and crops',o.goods?`About ${fmt(o.goods)} SC`:'None',6,'']);
+ rows.push(['Buyer',otext('who')+(o.on.length?` · ${o.on.length} discount${o.on.length>1?'s':''}`:''),7,$('who').value==='none'?'Full price, no buyer picked':'']);
+ $('review').innerHTML=rows.map(r=>`<button type="button" class="rv" data-go="${r[2]}"><span>${r[0]}</span><span>${esc(r[1])}${r[3]?`<span class="fl">⚠️ ${r[3]}</span>`:''}</span><em>Edit</em></button>`).join('')+`<div class="offer" style="background:var(--blue);color:#fff"><span>Price</span><b style="color:#fff">${fmt(o.on.length?o.yours:o.list)} SC${o.rent?` · rent ${fmt(o.rent)} / tau`:''}</b></div>`;
+}
+const otext2=(list,v)=>(list.find(x=>x[0]===String(v))||['',''])[1];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TPL={
+ empty:{ptype:'empty',blds:[]},
+ starter:{ptype:'housing',blds:[{mat:'planks',size:'60',blocks:60,floors:2,furn:'basic'}]},
+ rental:{ptype:'housing',blds:[{mat:'planks',size:'150',blocks:150,floors:4,furn:'full'}],mSmall:'5',gAmt:'1',iDeal:'rent'},
+ business:{ptype:'business',blds:[{mat:'brick',size:'300',blocks:300,floors:4,furn:'basic'}],mSmall:'12',gAmt:'2',gVal:'1'},
+ tent:{ptype:'empty',blds:[],who:'tentExtra'},
+ wip:{ptype:'wip',blds:[{mat:'planks',size:'150',blocks:150,floors:4,furn:'none'}]}
+};
+function resetAnswers(){fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});items=[];iAuto=true;tAuto=true;$('iNo').value='';$('iDate').value=''}
+function applyTpl(k){record();resetAnswers();const t=TPL[k];blds=JSON.parse(JSON.stringify(t.blds));Object.keys(t).forEach(f=>{if(f!=='blds')$(f).value=t[f]});recommend();markRec();drawB();step=1;calc();record();window.scrollTo({top:0,behavior:'smooth'})}
+function go(n,dir){step=n;while(step>0&&step<STEPS.length-1&&skip(step))step+=dir;drawSteps();save();window.scrollTo({top:0,behavior:'smooth'})}
+
 if(!load())blds=[newB()];
-drawSteps();drawB();drawItems();markRec();calc();record();
+chipify();drawSteps();drawB();drawItems();markRec();calc();
+try{const h=location.hash;if(h.startsWith('#q=')){restore(decodeURIComponent(escape(atob(h.slice(3).replace(/-/g,'+').replace(/_/g,'/')))));step=8;drawSteps()}}catch(e){}
+record();
 document.addEventListener('input',e=>{setB(e.target);calc()});
 document.addEventListener('change',e=>{if(e.target.id==='who'){recommend()}if(setB(e.target))drawB();calc()});
 $('blds').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){blds.splice(Number(d),1);drawB();calc()}});
 $('addB').addEventListener('click',()=>{blds.push(newB());drawB();calc()});
-$('steps').addEventListener('click',e=>{const g=e.target.dataset.go;if(g!==undefined){step=Number(g);drawSteps();save()}});
-$('next').addEventListener('click',()=>{step=Math.min(STEPS.length-1,step+1);drawSteps();save();window.scrollTo({top:0,behavior:'smooth'})});
-$('back').addEventListener('click',()=>{step=Math.max(0,step-1);drawSteps();save()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){step=Number(t.dataset.go);drawSteps();save();window.scrollTo({top:0,behavior:'smooth'})}const tp=e.target.closest('[data-tpl]');if(tp)applyTpl(tp.dataset.tpl)});
+$('scratch').addEventListener('click',()=>{record();resetAnswers();blds=[newB()];markRec();drawB();step=1;calc();record()});
+$('keep').addEventListener('click',()=>go(1,1));
+$('toInv').addEventListener('click',()=>go(10,1));
+$('sView').addEventListener('click',()=>{go(9,1);setTimeout(()=>$('list').scrollIntoView({behavior:'smooth'}),300)});
+$('qlink').addEventListener('click',async()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(snap())))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const u=location.href.split('#')[0]+'#q='+b;try{await navigator.clipboard.writeText(u);$('note').textContent='Quote link copied. Anyone who opens it sees these answers filled in.'}catch(e){$('note').textContent='Copy was blocked here. This is the link: '+u}});
+$('next').addEventListener('click',()=>go(Math.min(STEPS.length-1,step+1),1));
+$('back').addEventListener('click',()=>go(Math.max(0,step-1),-1));
 const clearAll=()=>{record();fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});blds=[newB()];items=[];iAuto=true;tAuto=true;$('iNo').value='';$('iDate').value='';step=0;markRec();drawSteps();drawB();calc();record();$('note').textContent='Cleared. Press Undo to bring your answers back.'};
 $('reset').addEventListener('click',clearAll);$('clear').addEventListener('click',clearAll);
 $('iItems').addEventListener('input',e=>{const t=e.target;if(t.dataset.it===undefined)return;items[t.dataset.it][t.dataset.c]=t.dataset.c==='1'?(Number(t.value)||0):t.value;iAuto=false});
