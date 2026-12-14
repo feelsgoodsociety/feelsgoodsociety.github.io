@@ -22,6 +22,13 @@
 .form textarea{resize:vertical;min-height:58px}
 .form input[type=range]{width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{display:grid;grid-template-columns:150px 1fr;gap:8px;margin-bottom:8px}
+.slot:has(input[id^=c]:not([hidden])) input[id^=v]{grid-column:1/-1}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.swatches button[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--pink);outline-offset:2px}
+.reroll{width:100%;font:800 15px Nunito,sans-serif;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.reroll:hover{border-color:var(--pink)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;font:800 15px Nunito,sans-serif;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:7px 10px;cursor:pointer}
 .seg button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
@@ -55,20 +62,29 @@
 <input type="file" id="file" accept="image/*" hidden>
 <label for="zoom">Zoom</label>
 <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+<label for="rank">Member type</label>
+<select id="rank"><option>Sprout</option><option selected>Citizen</option><option>Veteran</option></select>
+<label>Details <small>(pick a label or make your own, leave blank to hide)</small></label>
+<div class="slot"><select id="k1" aria-label="Detail 1 label"><option selected>Profession</option><option>Citizen since</option><option>Favorite thing</option><option>Favorite food</option><option>Hobby</option><option>Personality</option><option>Star sign</option><option>Pet</option><option>Superpower</option><option>Dream job</option><option>Best skill</option><option>Custom…</option></select>
+<input type="text" id="c1" maxlength="18" placeholder="Your label" hidden aria-label="Custom label 1">
+<input type="text" id="v1" maxlength="26" placeholder="e.g. Farmer" autocomplete="off" aria-label="Detail 1"></div>
+<div class="slot"><select id="k2" aria-label="Detail 2 label"><option>Profession</option><option>Citizen since</option><option selected>Favorite thing</option><option>Favorite food</option><option>Hobby</option><option>Personality</option><option>Star sign</option><option>Pet</option><option>Superpower</option><option>Dream job</option><option>Best skill</option><option>Custom…</option></select>
+<input type="text" id="c2" maxlength="18" placeholder="Your label" hidden aria-label="Custom label 2">
+<input type="text" id="v2" maxlength="26" placeholder="e.g. Fresh bread" autocomplete="off" aria-label="Detail 2"></div>
+<div class="slot"><select id="k3" aria-label="Detail 3 label"><option>Profession</option><option>Citizen since</option><option>Favorite thing</option><option>Favorite food</option><option>Hobby</option><option selected>Personality</option><option>Star sign</option><option>Pet</option><option>Superpower</option><option>Dream job</option><option>Best skill</option><option>Custom…</option></select>
+<input type="text" id="c3" maxlength="18" placeholder="Your label" hidden aria-label="Custom label 3">
+<input type="text" id="v3" maxlength="26" placeholder="e.g. Sleepy but kind" autocomplete="off" aria-label="Detail 3"></div>
+<label for="traits">Traits <small>(up to 3, split with commas)</small></label>
+<input type="text" id="traits" maxlength="48" placeholder="e.g. Bread lover, Night owl, Helper" autocomplete="off">
 <div class="row2">
-<div><label for="rank">Member type</label>
-<select id="rank"><option>Sprout</option><option selected>Citizen</option><option>Veteran</option></select></div>
-<div><label for="since">Citizen since <small>(optional)</small></label>
-<input type="text" id="since" maxlength="16" placeholder="e.g. Dec 2026"></div>
+<div><label for="qlabel">Quote type</label>
+<select id="qlabel"><option>Motto</option><option>Catchphrase</option><option>Life advice</option><option>Famous last words</option><option>Overheard saying</option><option>No label</option></select></div>
+<div><label>&nbsp;</label><button type="button" class="reroll" id="reroll">🎲 New ID number</button></div>
 </div>
-<label for="job">Profession <small>(optional, e.g. Doctor)</small></label>
-<input type="text" id="job" maxlength="26" placeholder="e.g. Farmer" autocomplete="off">
-<label for="fav">Favorite thing <small>(optional)</small></label>
-<input type="text" id="fav" maxlength="30" placeholder="e.g. Fresh bread" autocomplete="off">
-<label for="motto">Motto <small>(optional)</small></label>
+<label for="motto">Quote</label>
 <textarea id="motto" maxlength="70" placeholder="e.g. Nap first, ask questions later."></textarea>
-<label>Card style</label>
-<div class="seg" id="theme"><button type="button" data-v="day" aria-pressed="true">☀ Feels Good blue</button><button type="button" data-v="night" aria-pressed="false">☾ Pink night</button></div>
+<label>Card colors <small id="tname">Feels Good blue</small></label>
+<div class="swatches" id="theme"><button type="button" data-v="day" aria-pressed="true" title="Feels Good blue" aria-label="Feels Good blue" style="background:linear-gradient(135deg,#1e6bff,#c2338a)"></button><button type="button" data-v="night" aria-pressed="false" title="Pink night" aria-label="Pink night" style="background:linear-gradient(135deg,#3a1f7a,#ff6fb5)"></button><button type="button" data-v="mint" aria-pressed="false" title="Mint garden" aria-label="Mint garden" style="background:linear-gradient(135deg,#17a589,#7fd8a6)"></button><button type="button" data-v="sunset" aria-pressed="false" title="Sunset" aria-label="Sunset" style="background:linear-gradient(135deg,#ff7a45,#d42a83)"></button><button type="button" data-v="lavender" aria-pressed="false" title="Lavender" aria-label="Lavender" style="background:linear-gradient(135deg,#8a6cf0,#f3a6d8)"></button><button type="button" data-v="ocean" aria-pressed="false" title="Ocean" aria-label="Ocean" style="background:linear-gradient(135deg,#0b5fa5,#2ec4d6)"></button><button type="button" data-v="gold" aria-pressed="false" title="Golden hour" aria-label="Golden hour" style="background:linear-gradient(135deg,#c98a12,#ffd166)"></button><button type="button" data-v="forest" aria-pressed="false" title="Night forest" aria-label="Night forest" style="background:linear-gradient(135deg,#123d2e,#58c48b)"></button></div>
 <p class="note">Please don't put your seedling's address, workplace, business name or any password on your card.</p>
 </form>
 <div class="preview">

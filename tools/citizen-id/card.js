@@ -4,26 +4,27 @@
   const cv = document.getElementById('card');
   const ctx = cv.getContext('2d');
   const $ = id => document.getElementById(id);
-  const ids = ['seed', 'cult', 'rank', 'since', 'job', 'fav', 'motto'];
-  const st = { theme: 'day', img: null, zoom: 1, ox: 0, oy: 0 };
+  const ids = ['seed', 'cult', 'rank', 'traits', 'qlabel', 'motto', 'k1', 'c1', 'v1', 'k2', 'c2', 'v2', 'k3', 'c3', 'v3'];
+  const st = { theme: 'day', img: null, zoom: 1, ox: 0, oy: 0, id: '' };
   const PH = { x: 56, y: 176, w: 352, h: 440, r: 26 }; // photo box
 
   const logo = new Image();
   logo.src = '/assets/logo-256.png';
   logo.onload = draw;
 
+  // [bg1, bg2], [band stops], ink, mute, accent, pink (stamp + quote), chip, line, pattern, [empty photo], dark?
+  const T = (bg, band, ink, mute, accent, pink, chip, line, pattern, ph, dark) => ({ bg, band, ink, mute, accent, pink, chip, line, pattern, ph, dark });
   const THEMES = {
-    day: {
-      bg: ['#ffffff', '#eaf1ff'], band: ['#1e6bff', '#3a52d9', '#6a3fb8', '#c2338a'],
-      ink: '#141b33', mute: '#5a6688', accent: '#1e6bff', pink: '#d42a83',
-      chip: '#eef3ff', line: '#d6e0f5', pattern: 'rgba(30,107,255,0.07)'
-    },
-    night: {
-      bg: ['#241c4f', '#120e26'], band: ['#3a1f7a', '#6a3fb8', '#c2338a', '#ff6fb5'],
-      ink: '#f6f2ff', mute: '#bdb2e0', accent: '#8fb6ff', pink: '#ff8cc6',
-      chip: '#2c2360', line: '#3e3478', pattern: 'rgba(255,140,198,0.08)'
-    }
+    day: T(['#ffffff', '#eaf1ff'], ['#1e6bff', '#3a52d9', '#6a3fb8', '#c2338a'], '#141b33', '#5a6688', '#1e6bff', '#d42a83', '#eef3ff', '#d6e0f5', 'rgba(30,107,255,0.07)', ['#dbe7ff', '#ffd9ec']),
+    night: T(['#241c4f', '#120e26'], ['#3a1f7a', '#6a3fb8', '#c2338a', '#ff6fb5'], '#f6f2ff', '#bdb2e0', '#8fb6ff', '#ff8cc6', '#2c2360', '#3e3478', 'rgba(255,140,198,0.08)', ['#3a2d7a', '#7a2f6a'], 1),
+    mint: T(['#ffffff', '#e6f8f0'], ['#0f8f76', '#17a589', '#4cc29a', '#9be3b8'], '#10302a', '#4f6f66', '#0f8f76', '#e0577f', '#ecfaf4', '#cbeadc', 'rgba(15,143,118,0.08)', ['#d4f3e6', '#fde3ea']),
+    sunset: T(['#fffaf3', '#ffe9dc'], ['#ff9a3c', '#ff6a4d', '#e2407a', '#a8308f'], '#3a1a12', '#7d5a50', '#e2573a', '#c2338a', '#fff1e6', '#f6d6c4', 'rgba(255,106,77,0.08)', ['#ffe0c2', '#ffd0e2']),
+    lavender: T(['#ffffff', '#f3ecff'], ['#7b5cf0', '#9a7bf5', '#c792ea', '#f3a6d8'], '#25184a', '#6a5f8a', '#6d4fe0', '#d4589c', '#f5f0ff', '#e0d6fa', 'rgba(123,92,240,0.07)', ['#e6dcff', '#ffe0f1']),
+    ocean: T(['#f4fbff', '#e1f3fb'], ['#06396b', '#0b5fa5', '#1690c4', '#2ec4d6'], '#0c2438', '#4f6a80', '#0b6fb8', '#e2577f', '#e9f6fc', '#c8e3f0', 'rgba(11,95,165,0.07)', ['#cfeaf7', '#d9f6f4']),
+    gold: T(['#fffdf5', '#fff3d6'], ['#a86a00', '#c98a12', '#e8ad2c', '#ffd166'], '#33240a', '#7a6640', '#b47a08', '#d42a83', '#fff7e3', '#f1e0b5', 'rgba(201,138,18,0.08)', ['#ffecbf', '#ffe0ec']),
+    forest: T(['#1a3a2e', '#0c1f18'], ['#0d2c21', '#155a3e', '#2f8a5c', '#58c48b'], '#eefaf2', '#a8c9b7', '#7fe0a8', '#ffb3d1', '#1f4636', '#2d5a47', 'rgba(127,224,168,0.08)', ['#24523f', '#4a3a55'], 1)
   };
+  const TNAMES = { day: 'Feels Good blue', night: 'Pink night', mint: 'Mint garden', sunset: 'Sunset', lavender: 'Lavender', ocean: 'Ocean', gold: 'Golden hour', forest: 'Night forest' };
 
   function val(id) { return ($(id).value || '').trim(); }
 
@@ -33,11 +34,12 @@
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     return h >>> 0;
   }
-  function idNumber(seed, cult) {
-    const a = hash((seed + '|' + cult).toLowerCase()), b = hash((cult + '#' + seed).toLowerCase());
+  function newId() {
+    const r = new Uint32Array(2); crypto.getRandomValues(r);
     const n = x => (x % 10000).toString().padStart(4, '0');
-    return 'FGS-' + n(a) + '-' + n(b);
+    st.id = 'FGS-' + n(r[0]) + '-' + n(r[1]);
   }
+  newId();
 
   function rr(x, y, w, h, r) {
     ctx.beginPath();
@@ -78,9 +80,9 @@
       st.ox = Math.max(-mx, Math.min(mx, st.ox)); st.oy = Math.max(-my, Math.min(my, st.oy));
       ctx.drawImage(im, x + (w - dw) / 2 + st.ox, y + (h - dh) / 2 + st.oy, dw, dh);
     } else {
-      ctx.fillStyle = grad(x, y, x + w, y + h, st.theme === 'day' ? ['#dbe7ff', '#ffd9ec'] : ['#3a2d7a', '#7a2f6a']);
+      ctx.fillStyle = grad(x, y, x + w, y + h, t.ph);
       ctx.fillRect(x, y, w, h);
-      sprout(x + w / 2, y + h / 2 - 10, 6, st.theme === 'day' ? 'rgba(30,107,255,0.55)' : 'rgba(255,140,198,0.7)');
+      sprout(x + w / 2, y + h / 2 - 10, 6, t.dark ? 'rgba(255,255,255,0.45)' : t.accent + '99');
       ctx.fillStyle = t.mute; ctx.font = '700 22px Nunito'; ctx.textAlign = 'center';
       ctx.fillText('Add your seedling here', x + w / 2, y + h - 40); ctx.textAlign = 'left';
     }
@@ -113,7 +115,7 @@
   function draw() {
     const t = THEMES[st.theme];
     const seed = val('seed') || 'Your Seedling', cult = val('cult') || 'your name';
-    const rank = val('rank'), id = idNumber(val('seed'), val('cult'));
+    const rank = val('rank'), id = st.id;
     ctx.clearRect(0, 0, W, H);
 
     // Card body
@@ -127,7 +129,7 @@
     ctx.textAlign = 'left';
     // Shimmer stripe
     const sh = ctx.createLinearGradient(W * 0.45, 0, W * 0.85, H);
-    sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, st.theme === 'day' ? 'rgba(255,170,215,0.18)' : 'rgba(143,182,255,0.12)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, t.dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,170,215,0.18)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = sh; ctx.fillRect(0, 130, W, H);
 
     // Header band
@@ -166,23 +168,43 @@
     ctx.fillStyle = t.accent; ctx.font = fit(cult, '800 {s}px Nunito', 36, fw, 18);
     ctx.fillText(cult, fx, 360);
 
-    const extra = [['PROFESSION', val('job')], ['CITIZEN SINCE', val('since')], ['FAVORITE THING', val('fav')], ['ID NUMBER', id]].filter(e => e[1]);
-    const cw = (fw - 20) / 2;
+    // Trait tags
+    const traits = val('traits').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3);
+    let tx = fx, ty = 380;
+    ctx.font = '800 20px Nunito';
+    traits.forEach(tr => {
+      let w = ctx.measureText(tr).width;
+      while (w > 200 && tr.length > 3) { tr = tr.slice(0, -2) + '…'; w = ctx.measureText(tr).width; }
+      if (tx + w + 40 > fx + fw) return;
+      rr(tx, ty, w + 36, 36, 18); ctx.fillStyle = t.pink; ctx.globalAlpha = 0.16; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = t.pink; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = t.pink; ctx.fillText(tr, tx + 18, ty + 25); tx += w + 48;
+    });
+
+    const slot = i => {
+      const k = val('k' + i), lab = k.startsWith('Custom') ? val('c' + i) : k;
+      return [(lab || 'About me').toUpperCase(), val('v' + i)];
+    };
+    const extra = [slot(1), slot(2), slot(3)].filter(e => e[1]);
+    extra.push(['ID NUMBER', id]);
+    const cw = (fw - 20) / 2, gy = traits.length ? 432 : 392;
     extra.forEach(([k, v], i) => {
-      const cx = fx + (i % 2) * (cw + 20), cy = 384 + Math.floor(i / 2) * 84;
+      const cx = fx + (i % 2) * (cw + 20), cy = gy + Math.floor(i / 2) * 84;
       rr(cx, cy, cw, 70, 16); ctx.fillStyle = t.chip; ctx.fill();
       ctx.strokeStyle = t.line; ctx.lineWidth = 2; ctx.stroke();
-      label(k, cx + 18, cy + 27);
+      ctx.font = fit(k, '800 {s}px Nunito', 17, cw - 36, 11); ctx.fillStyle = t.mute; ctx.fillText(k, cx + 18, cy + 27);
       ctx.fillStyle = t.ink; ctx.font = fit(v, (k === 'ID NUMBER' ? '800 {s}px ui-monospace, Menlo, monospace' : '800 {s}px Nunito'), 26, cw - 36, 14);
       ctx.fillText(v, cx + 18, cy + 57);
     });
 
-    const motto = val('motto');
-    const my = 384 + Math.ceil(extra.length / 2) * 84 + 44;
+    const motto = val('motto'), ql = val('qlabel');
+    const my = gy + Math.ceil(extra.length / 2) * 84 + 8;
     if (motto) {
+      let qy = Math.min(my + 34, 640);
+      if (ql !== 'No label' && qy - 30 > my - 8) { ctx.font = '800 15px Nunito'; ctx.fillStyle = t.mute; ctx.fillText(ql.toUpperCase(), fx, qy - 34); qy = Math.min(qy + 4, 640); }
       ctx.fillStyle = t.pink;
       ctx.font = fit('“' + motto + '”', '700 {s}px Caveat', 40, fw, 20);
-      ctx.fillText('“' + motto + '”', fx, Math.min(my, 640));
+      ctx.fillText('“' + motto + '”', fx, qy);
     }
 
     // Bottom strip: signature + barcode
@@ -206,9 +228,11 @@
 
   // Inputs
   ids.forEach(i => $(i).addEventListener('input', draw));
+  [1, 2, 3].forEach(i => $('k' + i).addEventListener('change', () => { $('c' + i).hidden = !val('k' + i).startsWith('Custom'); if (!$('c' + i).hidden) $('c' + i).focus(); draw(); }));
+  $('reroll').addEventListener('click', () => { newId(); draw(); });
   $('theme').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    st.theme = b.dataset.v;
+    st.theme = b.dataset.v; $('tname').textContent = TNAMES[st.theme];
     $('theme').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     draw();
   });
