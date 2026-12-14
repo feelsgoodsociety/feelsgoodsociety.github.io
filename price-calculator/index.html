@@ -102,6 +102,9 @@ details summary{cursor:pointer;font-weight:800;color:var(--blue);min-height:32px
 pre{white-space:pre-wrap;background:#0f0b22;color:#e8e3ff;border-radius:10px;padding:12px;font-size:13px;margin:10px 0 0}
 textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .irow{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;margin-bottom:6px}.irow input{margin:0}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 80px 120px auto;gap:8px;margin-bottom:6px}.crow input{margin:0}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) 70px 100px}.crow .x{grid-column:1/-1;justify-self:start}}
+.deal{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.deal .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:4px 0}
 #note{color:var(--pink);font-size:14px;min-height:20px;margin-top:6px}
 </style>
 </head>
@@ -157,6 +160,8 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <label id="wl2">Second number (the 6 in 4x6)<input id="l" type="number" min="1" value="6"></label>
 </div>
 <p class="hint" id="area"></p>
+<label style="margin-top:12px;max-width:360px">Name it (optional)<input id="pName" placeholder="e.g. 3 Sale/Rent or Smoke Main"></label>
+<p class="hint">Shows on the paperwork. You can change it at the end too.</p>
 </div>
 
 <div data-step="2">
@@ -204,6 +209,7 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <p class="hint" style="margin-top:0">Kilns, grinders, brick furnaces, 3D printers, growboxes and the like.</p>
 <select id="bigAny" data-chips><option value="no">No</option><option value="yes">Yes</option></select>
 <div id="bigm" style="margin-top:10px"></div>
+<p class="hint" style="margin-top:12px">Something not on the list? Add it by name and price as a custom item on the next screen.</p>
 <details style="margin-top:14px"><summary>I know the exact machine value</summary><label style="margin-top:8px;max-width:260px">Exact machine total (SC)<input id="mExact" type="number" min="0" placeholder="Optional"></label></details>
 </div>
 
@@ -218,6 +224,10 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <h3>Crops in the fields</h3>
 <select id="crop" data-chips><option value="0">None</option><option value="2">🌿 Small patch</option><option value="5">🌾 A few fields</option><option value="10">🚜 Big farm</option><option value="20">🌻 Huge farm</option></select>
 <details style="margin-top:14px"><summary>I know the exact goods value</summary><label style="margin-top:8px;max-width:260px">Exact goods total (SC)<input id="gExact" type="number" min="0" placeholder="Optional"></label></details>
+<h3>Custom machines and items</h3>
+<p class="hint" style="margin-top:0">Add anything by name: a machine, a stack of goods, a pond, a vehicle. Each one shows as its own line on the invoice.</p>
+<div id="custs"></div>
+<button class="ghost" id="addC" type="button">➕ Add a custom item</button>
 </div>
 
 <div data-step="7">
@@ -235,6 +245,10 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <h3>Discounts</h3>
 <div id="discs"></div>
 <p class="hint">Discounts add up but never go below the lowest price. Give them on Discord only. The in-game listing stays at full price.</p>
+<h3>Custom price changes</h3>
+<p class="hint" style="margin-top:0">Anything else, with a reason. Use a minus for money off (−5000) and a plain number to add (2500). These are applied as typed, even below the lowest price.</p>
+<div id="adjs"></div>
+<button class="ghost" id="addA" type="button">➕ Add a price change</button>
 </div>
 
 <div data-step="8">
@@ -270,34 +284,61 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 
 <div data-step="10">
 <h2>🧾 Paperwork</h2>
-<p class="lead">Pick what you need. Everything below can be edited, and the preview updates as you type. No dates go on the paperwork.</p>
-<label>Document<select id="iDeal" data-chips><option value="sale">💰 Sale invoice</option><option value="rent">🔑 Rental agreement</option><option value="rebate">↩️ Tent plot rebate</option></select></label>
+<p class="lead">Pick what you need. Every box below can be changed, and the preview updates as you type. No dates go on the paperwork.</p>
+<label>Document<select id="iDeal" data-chips><option value="sale">💰 Sale invoice</option><option value="rent">🔑 Rental agreement</option><option value="rebate">↩️ Tent plot rebate</option><option value="trade">🔄 Trade agreement</option><option value="custom">📝 Something else</option></select></label>
 <div class="grid" style="margin-top:10px">
-<label><span id="iWhoL">Buyer's name</span><input id="iBuyer" placeholder="e.g. their in-game or Discord name"></label>
-<label id="iPropL">Property name<input id="iProp" placeholder="e.g. 3 Sale/Rent"></label>
-<label id="iPropDL">Property details (optional)<input id="iPropD" placeholder="e.g. Plot and 2 buildings: furnished wood house, log cabin"></label>
-<label>From<input id="iSeller" value="Department of Treasury"></label>
+<label>Title on the page<input id="iTitle" placeholder="Filled in for you"></label>
+<label>Line under "Feels Good Society"<input id="iSub" placeholder="Filled in for you"></label>
 <label>Document number<input id="iNo" placeholder="Filled in for you"></label>
+</div>
+<h3>Properties on this paperwork</h3>
+<div id="dealBox"></div>
+<div class="actions"><button class="ghost" id="dealAdd" type="button">➕ Add another plot or building</button></div>
+<p class="hint">Prices this property, saves it here, then takes you back to the start to price the next one. Everything ends up on one invoice or agreement.</p>
+<div class="grid" style="margin-top:6px">
+<label id="iPropL">Property name<input id="iProp" placeholder="e.g. 3 Sale/Rent"></label>
+<label id="iPropDL">Property details (optional)<input id="iPropD" placeholder="e.g. Plot and 2 buildings: wood house, log cabin"></label>
+</div>
+<h3 id="iWhoH">Buyer</h3>
+<div class="grid">
+<label>Cultivator (player) name<input id="iBuyer" placeholder="e.g. their Discord or in-game name"></label>
+<label>Seedling name (optional)<input id="iBSeed"></label>
+<label>Business name (optional)<input id="iBBiz"></label>
+<label>Department or group (optional)<input id="iBDept"></label>
+</div>
+<h3>From</h3>
+<div class="grid">
+<label>Department, business or seller<input id="iSeller" value="Department of Treasury"></label>
+<label>Seller's seedling (optional)<input id="iSSeed"></label>
+</div>
+<div class="grid" id="iPayW">
 <label id="iPaidL">Payment status<select id="iPaid" data-chips><option value="unpaid">Not paid yet</option><option value="part">Partly paid</option><option value="paid">Paid in full</option></select></label>
 <label id="iPartL">Amount paid so far (SC)<input id="iPart" type="number" min="0"></label>
 </div>
 <h3>Lines</h3>
-<p class="hint" style="margin-top:0">Amounts can be a number (added up as SC) or words like "40 SC / tau" or "None".</p>
+<p class="hint" style="margin-top:0">Amounts can be a number (added up as SC) or words like "40 SC / tau", "None" or "10 steel beams".</p>
 <div id="iItems"></div>
 <div class="actions" style="margin-top:8px"><button class="ghost" id="iAdd" type="button">Add a line</button><button class="ghost" id="iFill" type="button">Refill lines from the calculator</button></div>
+<div class="grid" style="margin-top:10px">
+<label>Total (leave blank to add up the lines)<input id="iTotal" placeholder="e.g. 650000 or 40 SC / tau"></label>
+</div>
 <label style="margin-top:12px"><span id="iTermsT">Terms of the agreement</span> (one per line)<textarea id="iTerms" rows="8"></textarea></label>
 <div class="actions"><button class="ghost" id="iTermsReset" type="button">Reset to the standard wording</button></div>
-<h3>Signed by</h3>
+<h3>Signatures</h3>
 <div class="grid">
-<label>For Feels Good Society<input id="iFG" value="wubbumz"></label>
-<label>Their role<input id="iFGRole" value="Mayor, Feels Good Society"></label>
+<label>Your name, if you're making this (signs above the Mayor)<input id="iSellSign" placeholder="e.g. Leksi"></label>
+<label>Your role<input id="iSellRole" placeholder="e.g. Treasurer, Department of Treasury"></label>
+<label>Mayor's signature (on every document)<input id="iFG" value="wubbumz"></label>
+<label>Mayor's role<input id="iFGRole" value="Mayor, Feels Good Society"></label>
 </div>
-<p class="hint">The other side's line is left blank for them to sign.</p>
+<p class="hint">The other side's name is typed on their line. They don't sign; they just approve in Discord chat and keep a copy for their records.</p>
 <div class="share">
 <div><button id="iPdf" type="button">📄 Download PDF</button><p class="hint">A Letter-size PDF to send or print.</p></div>
 <div><button id="iPng" type="button">🖼️ Download image</button><p class="hint">A PNG picture, easy to drop straight into Discord.</p></div>
+<div><button class="ghost" id="iCopy" type="button">💬 Copy as a Discord message</button><p class="hint">The same paperwork as plain text, ready to paste.</p></div>
 </div>
 <div id="iNote" class="hint"></div>
+<pre id="iPost" hidden></pre>
 <img id="iPrev" alt="Document preview" style="width:100%;margin-top:12px;border-radius:10px;border:1px solid var(--line);background:#fff">
 <p class="hint">If the download buttons don't work where you opened this, right-click (or long-press) the picture and save it.</p>
 </div>
@@ -363,62 +404,106 @@ const ORES=[
 const OSIZE=[['0.5','Small'],['1','Medium'],['2','Large'],['4','Huge']];
 const KEY='fg-price-calc-v11';
 let blds=[],step=0;
-let C={},items=[],iAuto=true,tAuto=true;
+let C={},items=[],iAuto=true,tAuto=true,cust=[],adjs=[],deal=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const full=n=>Math.round(n).toLocaleString('en-US')+' SC';
 function propDesc(){const k=C.pt==='business'?'business ':C.pt==='housing'?'housing ':'';return `${(C.m2||0).toLocaleString()} m² ${k}plot${C.nb?` with ${C.nb} building${C.nb>1?'s':''}`:''}`}
 const KIND=()=>$('iDeal').value;
 const who=()=>$('iBuyer').value.trim();
 const whoOr=d=>who()||d;
-function propName(){return $('iProp').value.trim()||propDesc()}
+const DOC={sale:['INVOICE','Property sale','SA','Sale Invoice','Billed to','Buyer'],rent:['RENTAL AGREEMENT','Proposed rental agreement','RA','Rental Agreement','Renter','Renter'],rebate:['INVOICE','Tent plot rebate','TR','Tent Plot Rebate Invoice','Paid to','Received by'],trade:['TRADE AGREEMENT','Trade agreement','TD','Trade Agreement','Trading with','Trading with'],custom:['DOCUMENT','','DOC','Document','To','Signed by']};
+const docT=()=>$('iTitle').value.trim()||DOC[KIND()][0];
+const docS=()=>$('iSub').value.trim()||DOC[KIND()][1];
+function oneName(){return $('pName').value.trim()||propDesc()}
+function propName(){const own=$('iProp').value.trim();if(own)return own;return deal.length?deal.map(d=>d.name).concat(oneName()).join(' + '):oneName()}
+// Sale lines for the property being priced now: each part on its own line, scaled so they add up to the full price.
+function saleLines(force){
+ const nm=oneName(),pre=deal.length||force?nm+': ':'';
+ if(!C.built){const out=[[pre+'Land'+(C.depVal?'':''),C.list-(C.depVal||0)]];if(C.depVal)out.push([pre+'Resource deposits',Math.round(C.depVal)]);return out.filter(l=>l[1])}
+ // Custom items and deposits keep the exact price typed; everything else shares the build-time premium.
+ const k=(C.list-C.depVal-C.custVal)/((C.base-C.depVal-C.custVal)||1),R=n=>Math.round(n*k/100)*100;
+ const out=[[pre+'Land',0]];
+ if(C.depVal)out.push([pre+'Resource deposits',Math.round(C.depVal)]);
+ blds.forEach((b,i)=>{const v=(C.bvals[i]||[0,0]);if(v[0]+v[1]>0)out.push([pre+(b.name||'Building '+(i+1))+(v[1]?', with furniture':''),R(v[0]+v[1])])});
+ if(C.mach)out.push([pre+'Machines',R(C.mach)]);
+ if(C.goods)out.push([pre+'Goods and crops',R(C.goods)]);
+ cust.forEach(c=>{const v=(Number(c.qty)||0)*(Number(c.each)||0);if(v)out.push([pre+(c.name||'Custom item')+(Number(c.qty)>1?` ×${Number(c.qty)}`:''),Math.round(v)])});
+ out[0][1]=C.list-out.slice(1).reduce((t,x)=>t+x[1],0);
+ return out.filter(l=>l[1]);
+}
+function discLines(force){
+ const nm=oneName(),pre=deal.length||force?nm+': ':'',out=[];
+ (C.lines||[]).slice(0,C.lines.length-adjs.filter(a=>Number(a.amt)).length).forEach(l=>out.push([pre+'Discount: '+l[0],-Math.round(l[1])]));
+ const sum=out.reduce((t,x)=>t+x[1],0);
+ if(C.on&&C.yb!==C.list+sum)out.push([pre+'Rounding / lowest price adjustment',C.yb-C.list-sum]);
+ adjs.forEach(a=>{const n=Number(a.amt);if(n)out.push([pre+(a.label||'Price change'),n])});
+ return out;
+}
+function rentLine(force){if(!C.rent)return deal.length||force?null:['Rent (this property has no finished building, so it can only be sold)','None'];const r=C.yrent||C.rent||0,nm=deal.length||force?oneName()+': ':'';return [`${nm}Rent${C.rentPct>0?', newcomer rate':''}, paid through the in-game rental`,`${r.toLocaleString('en-US')} SC / tau`]}
 function autoItems(){
  const k=KIND();
  if(k==='rebate')return [['One-time rebate for giving the claimed tent plot back to the society',2000]];
- if(k==='rent'){
-  const r=C.yrent||C.rent||0;
-  return [[`Rent${C.rentPct>0?', newcomer rate':''}, paid through the in-game rental`,`${r.toLocaleString('en-US')} SC / tau`],['Deposit','None']];
- }
- const out=[[`${propName()}, full price`,C.list||0]];
- (C.lines||[]).forEach(l=>out.push([`Discount: ${l[0]}`,-Math.round(l[1])]));
- const sum=out.reduce((t,x)=>t+x[1],0);
- if(C.disc&&C.yours!==sum)out.push(['Rounding / lowest price adjustment',C.yours-sum]);
- return out;
+ if(k==='trade')return [['Feels Good Society gives',propName()],[`${whoOr('The other side')} gives`,'(what they trade)']];
+ if(k==='custom')return [['','']];
+ if(k==='rent'){const out=[];deal.forEach(d=>out.push(d.rent));out.push(rentLine());out.push(['Deposit','None']);return out.filter(Boolean)}
+ const out=[];deal.forEach(d=>out.push(...d.sale));out.push(...saleLines(),...discLines());return out;
 }
 function autoTerms(){
- const k=KIND(),n=whoOr('The renter'),b=whoOr('The buyer'),pn=propName();
+ const k=KIND(),n=whoOr('The renter'),b=whoOr('The buyer');
  if(k==='rebate')return [`${whoOr('The new member')} gives their claimed tent plot back to Feels Good Society.`,`The rebate is paid once, straight to ${who()?who()+"'s":'their'} seedling SeedCoin wallet.`,`It is paid once per cultivator, when they first join.`].join('\n');
+ if(k==='trade')return [`Both sides hand over the items above in game.`,`Either side can back out before the hand-over.`,`Once both sides have their items, the trade is final.`].join('\n');
+ if(k==='custom')return '';
  if(k==='rent'){
   const r=C.yrent||C.rent||0;
-  return [`Rent is ${r.toLocaleString('en-US')} SC per tau (1 tau = 1 real hour), about ${(r*24).toLocaleString('en-US')} SC per real day, paid through the in-game rental. No deposit.`,
-  C.rentPct>0?`The newcomer rate is for the first 4 real weeks. After that rent is ${(C.rent||0).toLocaleString('en-US')} SC per tau.`:'',
+  return [deal.length?`Rent for each building is shown above, per tau (1 tau = 1 real hour), paid through the in-game rental. No deposit.`:`Rent is ${r.toLocaleString('en-US')} SC per tau (1 tau = 1 real hour), about ${(r*24).toLocaleString('en-US')} SC per real day, paid through the in-game rental. No deposit.`,
+  C.rentPct>0&&!deal.length?`The newcomer rate is for the first 4 real weeks. After that rent is ${(C.rent||0).toLocaleString('en-US')} SC per tau.`:'',
   `${n} may use the items left on the property while renting. Machines and goods stay with the property and are not the renter's to sell.`,
   `All items, machines and storage platforms must sit on a structure block or outdoor block.`,
   `Either side can end the rental with 3 days' notice.`,
   `If a rent payment is missed, the game evicts the renter right away. Tell wubbumz early if money gets tight.`,
   `Rent-then-buy: if ${n==='The renter'?'the renter':n} later buys the property, half the rent paid comes off the price.`].filter(Boolean).join('\n');
  }
- return [`Payment is made through the in-game Real Estate listing or a Seed Coin transfer.`,`${b} gets ${pn} once payment is received in full.`,`Discounted prices are for Feels Good members and are not shown on the in-game listing.`].join('\n');
+ return [`Payment is made through the in-game Real Estate listing or a Seed Coin transfer.`,`${b} gets ${propName()} once payment is received in full.`,`Discounted prices are for Feels Good members and are not shown on the in-game listing.`].join('\n');
 }
-function autoNo(){const t=(who()||'MEMBER').toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12)||'MEMBER';return `FG-${t}-${{sale:'SA',rent:'RA',rebate:'TR'}[KIND()]}1`}
+function autoNo(){const t=(who()||'MEMBER').toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12)||'MEMBER';return `FG-${t}-${DOC[KIND()][2]}1`}
 function drawItems(){
  $('iItems').innerHTML=items.map((it,i)=>`<div class="irow"><input data-it="${i}" data-c="0" aria-label="Line description"><input data-it="${i}" data-c="1" aria-label="Amount"><button class="x" type="button" data-idel="${i}">Remove</button></div>`).join('');
  items.forEach((it,i)=>{const r=$('iItems').children[i].children;r[0].value=it[0];r[1].value=it[1]});
+}
+function drawDeal(){
+ const cur=`<div class="row"><span><b>${deal.length+1}. ${esc(oneName())}</b> <small style="color:var(--mute)">(the one open now)</small></span><b>${fmt(C.yours||0)} SC</b></div>`;
+ $('dealBox').innerHTML=`<div class="deal">${deal.map((d,i)=>`<div class="row"><span><b>${i+1}. ${esc(d.name)}</b></span><span><b>${fmt(d.yours)} SC</b> <button class="x" type="button" data-ddel="${i}">Remove</button></span></div>`).join('')}${cur}</div>`;
 }
 let noAuto='';
 function invSync(){
  const k=KIND();
  if(!$('iNo').value||$('iNo').value===noAuto){noAuto=autoNo();$('iNo').value=noAuto}
- $('iWhoL').textContent=k==='rent'?"Renter's name":k==='rebate'?'Paid to (new member)':"Buyer's name";
+ $('iTitle').placeholder=DOC[k][0];$('iSub').placeholder=DOC[k][1]||'(none)';
+ $('iWhoH').textContent=k==='rent'?'Renter':k==='rebate'?'Paid to (new member)':k==='trade'?'Trading with':k==='custom'?'Other side':'Buyer';
  $('iTermsT').textContent=k==='rent'?'Terms of the agreement':k==='rebate'?'Notes':'Terms';
- $('iPaidL').style.display=k==='sale'?'':'none';
- $('iPartL').style.display=k==='sale'&&$('iPaid').value==='part'?'':'none';
- $('iPropL').style.display=$('iPropDL').style.display=k==='rebate'?'none':'';
+ $('iPayW').style.display=k==='sale'?'':'none';
+ $('iPartL').style.display=$('iPaid').value==='part'?'':'none';
+ $('iProp').placeholder=propName();
+ drawDeal();
  if(iAuto){items=autoItems();drawItems()}
  if(tAuto)$('iTerms').value=autoTerms();
  clearTimeout(invSync.t);invSync.t=setTimeout(()=>{try{$('iPrev').src=drawInvoice().toDataURL('image/png')}catch(e){}},250);
 }
 function wrap(ctx,text,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
 const asNum=v=>{if(typeof v==='number')return v;const t=String(v).replace(/[,\s]|SC$/gi,'').replace('−','-');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):null};
+const amtText=v=>{const n=asNum(v);return n===null?String(v||''):(n<0?'−':'')+full(Math.abs(n))};
+function docData(){
+ const k=KIND(),T=[];let total=0,nums=0;
+ items.forEach(it=>{const n=asNum(it[1]);if(n!==null){total+=n;nums++}});
+ const ov=$('iTotal').value.trim();
+ const showTot=ov!==''||(nums>0&&k!=='rent');
+ const sub=[$('iBSeed').value.trim()&&'Seedling: '+$('iBSeed').value.trim(),$('iBBiz').value.trim()&&'Business: '+$('iBBiz').value.trim(),$('iBDept').value.trim()&&$('iBDept').value.trim()].filter(Boolean);
+ if(k==='rebate'&&!$('iBSeed').value.trim())sub.push('Seedling SeedCoin wallet');
+ const from=[$('iSSeed').value.trim()&&'Seedling: '+$('iSSeed').value.trim(),'Feels Good Society'].filter(Boolean);
+ const terms=$('iTerms').value.split('\n').map(t=>t.replace(/^[•\-*]\s*/,'').trim()).filter(Boolean);
+ const pd=$('iPropD').value.trim()||(deal.length?'':($('iProp').value.trim()||$('pName').value.trim()?propDesc():''));
+ return {k,total:ov!==''?ov:total,showTot,sub,from,terms,pd,name:who()||({rent:'(renter)',rebate:'(new member)',sale:'(buyer)'}[k]||'(other side)'),hasProp:k==='sale'||k==='rent'||(k!=='rebate'&&$('iProp').value.trim()!=='')};
+}
 // Drawn in CSS pixels on a Letter page (816 x 1056) at 2x, matching Venti's documents.
 function drawInvoice(){
  const S=2,W=816,P=56,cv=document.createElement('canvas');cv.width=W*S;cv.height=3000*S;
@@ -426,65 +511,75 @@ function drawInvoice(){
  const F=(w,pt,f)=>x.font=`${w} ${pt*4/3}px ${f||'Nunito, system-ui, sans-serif'}`;
  const BA='"Baloo 2", system-ui, sans-serif';
  const T=(t,X,Y,c,al)=>{x.fillStyle=c||'#141b33';x.textAlign=al||'left';x.fillText(t,X,Y)};
- const k=KIND(),rent=k==='rent',reb=k==='rebate';
- const name=who()||(rent?'(renter)':reb?'(new member)':'(buyer)');
+ const D=docData(),k=D.k,rent=k==='rent';
  // header
  x.fillStyle='#1e6bff';x.fillRect(0,0,W,131);x.fillStyle='#ff8cc6';x.fillRect(0,131,W,7);
- F(800,30,BA);T('Feels Good Society',P,70,'#fff');
- F(400,11);T(rent?'Proposed rental agreement':reb?'Tent plot rebate':'Property sale',P,96,'#f2f6ff');
- F(800,26,BA);T(rent?'RENTAL AGREEMENT':'INVOICE',W-P,64,'#fff','right');
+ F(800,30,BA);T('Feels Good Society',P,70,'#fff');const lw=x.measureText('Feels Good Society').width;
+ F(400,11);T(docS(),P,96,'#f2f6ff');
+ let tp=26;F(800,tp,BA);while(x.measureText(docT()).width>W-2*P-lw-30&&tp>12){tp--;F(800,tp,BA)}T(docT(),W-P,64,'#fff','right');
  F(400,11);T('No. '+$('iNo').value,W-P,92,'#f2f6ff','right');
  // parties
  const lab=(t,X,Y)=>{F(800,8.5);x.save();x.letterSpacing='0.06em';T(t.toUpperCase(),X,Y,'#56607a');x.restore()};
  let y=176;const X2=W/2+30;
- lab(rent?'Renter':reb?'Paid to':'Billed to',P,y);lab('From',X2,y);
- F(800,17);T(name,P,y+31);
+ lab(DOC[k][4],P,y);lab('From',X2,y);
+ F(800,17);T(D.name,P,y+31);
  F(700,13);T($('iSeller').value||'Feels Good Society',X2,y+27);
- F(400,11);T('Feels Good Society',X2,y+52,'#56607a');
- if(reb){T('Seedling SeedCoin wallet',P,y+56,'#56607a')}
- y+=84;
- if(!reb){
-  lab('Property',P,y);F(700,13);T(propName(),P,y+27);
-  const d=$('iPropD').value.trim()||($('iProp').value.trim()?propDesc():'');
-  y+=36;if(d){F(400,11);const ls=wrap(x,d,W-2*P);ls.forEach((l,i)=>T(l,P,y+16+i*21,'#56607a'));y+=ls.length*21+4}
+ F(400,11);D.sub.forEach((l,i)=>T(l,P,y+56+i*21,'#56607a'));D.from.forEach((l,i)=>T(l,X2,y+52+i*21,'#56607a'));
+ y+=Math.max(84,56+Math.max(D.sub.length,D.from.length)*21+8);
+ if(D.hasProp){
+  lab('Property',P,y);F(700,13);const pl=wrap(x,propName(),W-2*P);pl.forEach((l,i)=>T(l,P,y+27+i*22));y+=36+(pl.length-1)*22;
+  if(D.pd){F(400,11);const ls=wrap(x,D.pd,W-2*P);ls.forEach((l,i)=>T(l,P,y+16+i*21,'#56607a'));y+=ls.length*21+4}
   y+=12;
  }else y+=4;
  // table
  x.fillStyle='#eef3ff';x.fillRect(P,y,W-2*P,37);F(700,11);T('Description',P+12,y+24,'#56607a');T('Amount',W-P-12,y+24,'#56607a','right');
- y+=37;let total=0,nums=0;
+ y+=37;
  items.forEach(it=>{
-  const n=asNum(it[1]);F(400,11);const ls=wrap(x,it[0]||'',W-2*P-190);
+  const n=asNum(it[1]);F(400,11);const ls=wrap(x,it[0]||'',W-2*P-200);
   ls.forEach((l,i)=>T(l,P+12,y+26+i*21));
-  F(800,11);const txt=n===null?String(it[1]||''):(n<0?'−':'')+full(Math.abs(n));T(txt,W-P-12,y+26,n!==null&&n<0?'#d42a83':'#141b33','right');
-  if(n!==null){total+=n;nums++}
-  y+=Math.max(40,ls.length*21+19);x.fillStyle='#d6e0f5';x.fillRect(P,y,W-2*P,1);
+  F(800,11);const al=wrap(x,amtText(it[1]),180);al.forEach((l,i)=>T(l,W-P-12,y+26+i*21,n!==null&&n<0?'#d42a83':'#141b33','right'));
+  y+=Math.max(40,Math.max(ls.length,al.length)*21+19);x.fillStyle='#d6e0f5';x.fillRect(P,y,W-2*P,1);
  });
  y+=10;
- if(!rent&&nums){
-  const tl=reb?'Paid to '+name:'Total';
-  F(800,18,BA);const tw=x.measureText(full(total)).width;T(full(total),W-P-12,y+34,'#1e6bff','right');
+ if(D.showTot){
+  const tl=k==='rebate'?'Paid to '+D.name:rent?'Total':'Total';
+  F(800,18,BA);const tt=amtText(D.total),tw=x.measureText(tt).width;T(tt,W-P-12,y+34,'#1e6bff','right');
   F(800,14);T(tl,W-P-12-tw-50,y+32,'#141b33','right');y+=52;
   if(k==='sale'){
-   const st=$('iPaid').value,paid=st==='paid'?total:st==='part'?Number($('iPart').value)||0:0;
-   F(400,10);T('Paid so far: '+full(paid)+'   ·   Balance due: '+full(Math.max(0,total-paid)),W-P-12,y+4,'#56607a','right');
+   const tn=asNum(D.total)||0,st=$('iPaid').value,paid=st==='paid'?tn:st==='part'?Number($('iPart').value)||0:0;
+   F(400,10);T('Paid so far: '+full(paid)+'   ·   Balance due: '+full(Math.max(0,tn-paid)),W-P-12,y+4,'#56607a','right');
    const lbl=st==='paid'?'PAID':st==='part'?'PART PAID':'NOT PAID YET',col=st==='paid'?'#1a9e5c':st==='part'?'#c98a00':'#d42a83';
    x.save();x.translate(P+90,y-20);x.rotate(-0.1);x.strokeStyle=col;x.lineWidth=3;F(800,17,BA);const bw=x.measureText(lbl).width+28;x.strokeRect(-bw/2,-21,bw,36);T(lbl,0,7,col,'center');x.restore();
    y+=26;
   }
  }else y+=6;
- // terms / notes
- const terms=$('iTerms').value.split('\n').map(t=>t.replace(/^[•\-*]\s*/,'').trim()).filter(Boolean);
- if(terms.length){
-  lab(rent?'Terms of the agreement':reb?'Notes':'Terms',P,y+8);y+=16;F(400,10);
-  terms.forEach(t=>{const ls=wrap(x,t,W-2*P-18);x.fillStyle='#141b33';x.beginPath();x.arc(P+6,y+14,1.8,0,7);x.fill();ls.forEach((l,i)=>T(l,P+18,y+18+i*20));y+=ls.length*20+3});
+ if(D.terms.length){
+  lab(rent?'Terms of the agreement':k==='rebate'?'Notes':'Terms',P,y+8);y+=16;F(400,10);
+  D.terms.forEach(t=>{const ls=wrap(x,t,W-2*P-18);x.fillStyle='#141b33';x.beginPath();x.arc(P+6,y+14,1.8,0,7);x.fill();ls.forEach((l,i)=>T(l,P+18,y+18+i*20));y+=ls.length*20+3});
  }
- // signatures
+ // signatures: optional seller above the Mayor on the left, the other side on the right
  y+=34;const cw=(W-2*P-50)/2;
- [[ $('iFG').value,'For Feels Good Society',$('iFGRole').value],['',rent?'Renter':reb?'Received by':'Buyer',who()]].forEach((s,i)=>{
-  const X=P+i*(cw+50);F(700,22,'Caveat, "Segoe Script", cursive');T(s[0]||'',X+10,y+30,'#1c2f7a');
-  x.fillStyle='#141b33';x.fillRect(X,y+42,cw,1.5);lab(s[1],X,y+64);F(400,11);T(s[2]||'',X,y+86)});
- y+=120;F(400,8.5);T('Prices are in Seed Coin (SC).'+(rent?' 1 tau = 1 real hour.':'')+(rent?' Proposed agreement, open to questions before signing.':''),W/2,y,'#8a90a8','center');
+ const sig=(name,label,role,X,Y,plain)=>{if(plain)F(700,14);else F(700,22,'Caveat, "Segoe Script", cursive');T(name||'',X+10,Y+(plain?34:30),plain?'#141b33':'#1c2f7a');x.fillStyle='#141b33';x.fillRect(X,Y+42,cw,1.5);lab(label,X,Y+64);F(400,11);T(role||'',X,Y+86)};
+ let ly=y;const ss=$('iSellSign').value.trim();
+ if(ss){sig(ss,'Prepared by',$('iSellRole').value.trim()||$('iSeller').value.trim(),P,ly);ly+=104}
+ sig($('iFG').value,'Approved by the Mayor',$('iFGRole').value,P,ly);
+ sig(who(),DOC[k][5],'Approved in Discord chat',P+cw+50,y,true);
+ y=ly+120;F(400,8.5);T('Prices are in Seed Coin (SC).'+(rent?' 1 tau = 1 real hour. Proposed agreement, open to questions before signing.':''),W/2,y,'#8a90a8','center');
  const H=Math.max(1056,y+40),out=document.createElement('canvas');out.width=W*S;out.height=H*S;out.getContext('2d').drawImage(cv,0,0);return out;
+}
+function docText(){
+ const D=docData(),k=D.k,L=[];
+ L.push(`**${docT()}**${docS()?' · '+docS():''} · No. ${$('iNo').value}`);
+ L.push(`**${DOC[k][4]}:** ${D.name}${D.sub.length?' ('+D.sub.join(', ')+')':''}`);
+ L.push(`**From:** ${$('iSeller').value||'Feels Good Society'}, Feels Good Society${$('iSSeed').value.trim()?' (Seedling: '+$('iSSeed').value.trim()+')':''}`);
+ if(D.hasProp)L.push(`**Property:** ${propName()}${D.pd?' ('+D.pd+')':''}`);
+ L.push('');items.forEach(it=>L.push(`• ${it[0]}: **${amtText(it[1])}**`));
+ if(D.showTot)L.push(`**${k==='rebate'?'Paid to '+D.name:'Total'}: ${amtText(D.total)}**`);
+ if(D.terms.length){L.push('',`**${k==='rent'?'Terms of the agreement':k==='rebate'?'Notes':'Terms'}**`);D.terms.forEach(t=>L.push('• '+t))}
+ const ss=$('iSellSign').value.trim();
+ L.push('',`Signed: ${ss?ss+' ('+($('iSellRole').value.trim()||'prepared by')+'), ':''}${$('iFG').value} (${$('iFGRole').value})`);
+ L.push(`${DOC[k][5]}: ${who()||'__________'}, please reply "I approve" here to accept.`);
+ return L.join('\n');
 }
 function makePdf(cv){
  const jpg=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]);const W=612,H=W*cv.height/cv.width;
@@ -511,14 +606,14 @@ async function offer(blob,name){
  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note.textContent='Downloading '+name+'. If nothing happens, right-click the picture below and save it.'}
  catch(e){note.textContent='Downloads are blocked here. Right-click (or long-press) the picture below and save it.'}
 }
-const fname=ext=>{const clean=t=>String(t).replace(/:/g,'').replace(/[\\/*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();const k=KIND();return 'Feels Good - '+(k==='rent'?'Rental Agreement - '+clean(propName()):k==='rebate'?'Tent Plot Rebate Invoice - '+clean(whoOr('New Member')):'Sale Invoice - '+clean(propName()))+'.'+ext};
+const fname=ext=>{const clean=t=>String(t).replace(/:/g,'').replace(/[\\/*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,90);const k=KIND();const kind=k==='custom'?(docT().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())):DOC[k][3];const who2=k==='rebate'||k==='trade'?whoOr('Member'):propName();return 'Feels Good - '+clean(kind)+' - '+clean(who2)+'.'+ext};
 
 $('bigm').innerHTML=BIG.map((m,i)=>`<div class="ore"><span style="min-width:190px"><b>${m[0]}</b><small style="display:block;color:var(--mute)">~${fmt(m[1])} SC each</small></span><select class="chipme sm" id="bm${i}" aria-label="${m[0]} count">${COUNT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`).join('');
 const RANGE={dNew:[15,25],dFirst:[5,15],dLoyal:[20,30],dSecond:[10,25],dTent:[15,30],dPub:[5,15]};
 const pctBox=(id,val,lo,hi,lab)=>`<div class="pbox grid" style="grid-template-columns:minmax(0,140px) minmax(0,1fr);align-items:end"><label>${lab}<input id="${id}" type="number" min="0" max="100" value="${val}"></label><p class="hint" style="margin:0 0 10px">Suggested ~${val}%. Usual ${lo} to ${hi}%.</p></div>`;
 $('discs').innerHTML=DISC.map(d=>`<div class="dchip"><label class="chip tog sm" style="border:0;padding:0;background:transparent;color:inherit;min-height:36px"><input type="checkbox" id="${d[0]}"><span class="dbox"></span><b>${d[1]}${d[2]===100?' (land is free)':''}</b><span class="tag" id="${d[0]}T" hidden>Suggested</span></label><small style="display:block;color:var(--mute)">${d[4]}</small>${RANGE[d[0]]?pctBox(d[0]+'P',d[2],RANGE[d[0]][0],RANGE[d[0]][1],d[3]==='land'?'% off the land':'% off'):''}${d[0]==='dTent'?pctBox('rTentReb',10,5,15,'Or give-back rebate, % of land'):''}${d[0]==='dRent'?`<div class="pbox"><label style="max-width:220px">Rent already paid (SC)<input id="paid" type="number" min="0" placeholder="0"></label></div>`:''}</div>`).join('');
 $('ores').innerHTML=ORES.map(o=>`<div class="ore"><label class="chip tog"><input type="checkbox" id="${o[0]}">${o[1]}</label><small style="color:var(--mute)">~${fmt(o[2])} medium</small><span class="osz"><select class="chipme sm" id="${o[0]}S" aria-label="${o[1]} size">${OSIZE.map(z=>`<option value="${z[0]}"${z[0]==='1'?' selected':''}>${z[1]}</option>`).join('')}</select></span></div>`).join('');
-const fields=['tentFlow','tentKind','tentWant','tentBuilt','bigAny','psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','iDeal','iBuyer','iProp','iPropD','iNo','iPaid','iPart','iTerms','iFG','iFGRole','iSeller','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
+const fields=['tentFlow','tentKind','tentWant','tentBuilt','bigAny','psize','w','l','depKnown','dep','ptype','wipPct','wipFin','loc','cond','pow','mSmall','mExact','gAmt','gVal','gExact','crop','who','paid','pName','iDeal','iTitle','iSub','iBuyer','iBSeed','iBBiz','iBDept','iSSeed','iProp','iPropD','iNo','iPaid','iPart','iTotal','iTerms','iFG','iFGRole','iSeller','iSellSign','iSellRole','rLand','rDep','rPrem','rRent','rFloor','rTentReb','rOre'].concat(BIG.map((m,i)=>'bm'+i),DISC.map(d=>d[0]),Object.keys(RANGE).map(k=>k+'P'),ORES.map(o=>o[0]),ORES.map(o=>o[0]+'S'));
 const defaults={};
 fields.forEach(f=>{const e=$(f);defaults[f]=e.type==='checkbox'?e.checked:e.value});
 const newB=()=>({mat:'planks',size:'exact',blocks:150,floors:4,furn:'basic',});
@@ -555,7 +650,8 @@ function chipify(root){
 }
 function syncChips(){document.querySelectorAll('select[data-chips],select.chipme').forEach(sel=>{if(!sel._chips)return;sel._chips.querySelectorAll('.chip').forEach(b=>{b.classList.toggle('on',b.dataset.v===sel.value);b.disabled=sel.disabled})})}
 function drawB(){
- $('blds').innerHTML=blds.map((b,i)=>`<div class="bld"><div class="top">Building ${i+1}<button class="x" type="button" data-del="${i}">Remove</button></div><div>
+ $('blds').innerHTML=blds.map((b,i)=>`<div class="bld"><div class="top">${esc(b.name||'Building '+(i+1))}<button class="x" type="button" data-del="${i}">Remove</button></div><div>
+ <label>Name (optional)<input data-i="${i}" data-k="name" value="${esc(b.name||'')}" placeholder="e.g. Main house"></label>
  <label>Style (the name at the top)<select class="chipme" data-i="${i}" data-k="mat">${opt(Object.entries(STYLE).map(([k,v])=>[k,v[0]]),b.mat)}</select></label>
  <label>How big<select class="chipme" data-i="${i}" data-k="size">${opt(SIZES,b.size)}</select></label>
  <div class="grid" style="margin-top:10px">${b.size==='exact'?`<label>Blocks (the 150 in 150/150)<input type="number" min="1" data-i="${i}" data-k="blocks" value="${b.blocks}"></label>`:''}
@@ -563,6 +659,10 @@ function drawB(){
  <label style="margin-top:10px">Furnished?<select class="chipme" data-i="${i}" data-k="furn">${opt([['none','🚫 Empty'],['basic','🪑 Some'],['full','🛋️ Fully furnished']],b.furn)}</select></label>
  </div></div>`).join('')||'<p class="hint">No buildings. Bare plots can only be sold, not rented.</p>';
  chipify($('blds'));
+}
+function drawC(){
+ $('custs').innerHTML=cust.map((c,i)=>`<div class="crow"><input data-ci="${i}" data-ck="name" value="${esc(c.name||'')}" placeholder="What is it?" aria-label="Item name"><input data-ci="${i}" data-ck="qty" type="number" min="0" value="${esc(c.qty)}" aria-label="How many"><input data-ci="${i}" data-ck="each" type="number" min="0" value="${esc(c.each)}" placeholder="SC each" aria-label="SC each"><button class="x" type="button" data-cdel="${i}">Remove</button></div>`).join('')||'<p class="hint">None added.</p>';
+ $('adjs').innerHTML=adjs.map((c,i)=>`<div class="irow"><input data-ai="${i}" data-ak="label" value="${esc(c.label||'')}" placeholder="Reason, e.g. Leaves the steel beams behind" aria-label="Reason"><input data-ai="${i}" data-ak="amt" type="number" value="${esc(c.amt)}" placeholder="−5000" aria-label="Amount in SC"><button class="x" type="button" data-adel="${i}">Remove</button></div>`).join('');
 }
 function recommend(){
  const w=$('who').value;
@@ -581,21 +681,22 @@ function calc(){
  const land=m2*v('rLand')*(1+(dk==='unknown'?v('dep'):0)*v('rDep')/100)*($('ptype').value==='business'?1.2:1);
  const depVal=dk==='known'?ORES.reduce((t,o)=>t+($(o[0]).checked?o[2]*v(o[0]+'S')*v('rOre')/100:0),0):0;
  ORES.forEach(o=>{$(o[0]+'S').disabled=!$(o[0]).checked});
- let shell=0,furn=0;
- blds.forEach(b=>{const fl=Math.max(1,Number(b.floors)||1);const st=STYLE[b.mat]||STYLE.planks;const n=b.size==='exact'?(Number(b.blocks)||0):Number(b.size)||0;shell+=n*st[1]*(1+Math.max(0,fl-4)*.15);furn+=(FURN[b.furn]||0)*fl});
+ let shell=0,furn=0;const bvals=[];
+ blds.forEach(b=>{const fl=Math.max(1,Number(b.floors)||1);const st=STYLE[b.mat]||STYLE.planks;const n=b.size==='exact'?(Number(b.blocks)||0):Number(b.size)||0;const sv=n*st[1]*(1+Math.max(0,fl-4)*.15),fv=(FURN[b.furn]||0)*fl;shell+=sv;furn+=fv;bvals.push([sv,fv])});
  const pt=$('ptype').value,fin=$('wipFin').value,pct=Math.min(100,Math.max(0,v('wipPct')));
  $('wipBox').style.display=pt==='wip'?'':'none';
  $('emptyNote').style.display=pt==='empty'?'':'none';
- if(pt==='empty'||(pt==='wip'&&fin==='cancel')){shell=0;furn=0}
- else if(pt==='wip'&&fin==='buyer'){shell*=pct/100;furn=0}
+ if(pt==='empty'||(pt==='wip'&&fin==='cancel')){shell=0;furn=0;bvals.forEach(b=>{b[0]=0;b[1]=0})}
+ else if(pt==='wip'&&fin==='buyer'){shell*=pct/100;furn=0;bvals.forEach(b=>{b[0]*=pct/100;b[1]=0})}
  $('wipHint').textContent=pt!=='wip'?'':fin==='buyer'?`Enter the building as it will look finished. The price counts ${Math.round(pct)}% of it, and the buyer pays for the rest themselves.`:fin==='ours'?'Enter the building as it will look finished. It is priced as finished, since the society pays to complete it before handover. Rent starts once it is done.':'The building is left out, so this is priced as land only.';
  const big=$('bigAny').value==='yes';$('bigm').style.display=big?'':'none';$('gValW').style.display=$('gAmt').value==='0'?'none':'';
  const mach=$('mExact').value!==''?v('mExact'):(big?BIG.reduce((t,m,i)=>t+Math.round(v('bm'+i))*m[1],0):0)+v('mSmall')*3000;
  const goods=($('gExact').value!==''?v('gExact'):GOODS[v('gAmt')][v('gVal')])+v('crop')*15000;
- const base=land+shell+furn+mach+goods+depVal;
- const built=shell+furn+mach+goods>0;
+ const custVal=cust.reduce((t,c)=>t+(Number(c.qty)||0)*(Number(c.each)||0),0);
+ const base=land+shell+furn+mach+goods+depVal+custVal;
+ const built=shell+furn+mach+goods+custVal>0;
  const adj=1+Number($('loc').value)+Number($('cond').value)+($('pow').checked?.05:0);
- const list=r5((built?(base-depVal)*(1+v('rPrem')/100):land)*adj+depVal);
+ const list=r5((built?(base-depVal-custVal)*(1+v('rPrem')/100):land)*adj+depVal+custVal);
  const floor=Math.max(base,m2*v('rFloor'));
  const canRent=blds.length>0&&shell>0&&pt!=='empty'&&(pt!=='wip'||fin==='ours');
  const rent=canRent?Math.max(20,Math.round(list/(v('rRent')||2500)/5)*5):0;
@@ -610,7 +711,10 @@ function calc(){
   else if(d[3]==='credit'&&v('paid')>0){cut+=v('paid')/2;lines.push(['Rent-then-buy credit',v('paid')/2])}
  });
  const fl2=Math.max(0,floor-landCut);
- const yours=on.length?Math.max(fl2,Math.max(0,r5(list-cut))):list;
+ const yb=on.length?Math.max(fl2,Math.max(0,r5(list-cut))):list;
+ const adjSum=adjs.reduce((t,a)=>t+(Number(a.amt)||0),0),hasAdj=adjs.some(a=>Number(a.amt));
+ const yours=Math.max(0,yb+adjSum);
+ adjs.forEach(a=>{if(Number(a.amt))lines.push([a.label||'Price change',-Number(a.amt)])});
  const capped=on.length&&yours===fl2&&list-cut<fl2;
  const rentPct=Math.min(60,pctAll);
  const yrent=rent?Math.max(20,Math.round(rent*(1-rentPct/100)/5)*5):0;
@@ -618,12 +722,12 @@ function calc(){
  $('area').textContent=`${m2.toLocaleString()} m². Land alone: ${fmt(land)} SC.`;
  $('list').textContent=fmt(list)+' SC';
  $('baseLine').textContent=`Full price to list in-game. Base value ${fmt(base)} SC.`;
- const parts=[['Land',land,'#5c9bff'],['Deposits',depVal,'#6ee7b7'],['Buildings',shell+furn,'#9d8cff'],['Machines',mach,'#ff8cc6'],['Goods and crops',goods,'#ffd36e']];
+ const parts=[['Land',land,'#5c9bff'],['Deposits',depVal,'#6ee7b7'],['Buildings',shell+furn,'#9d8cff'],['Machines',mach,'#ff8cc6'],['Goods and crops',goods,'#ffd36e'],['Custom items',custVal,'#7dd3fc']];
  const tot=base||1;
  $('bar').innerHTML=parts.map(p=>`<span style="width:${p[1]/tot*100}%;background:${p[2]}"></span>`).join('');
  $('legend').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('');
  $('buyRows').innerHTML=[['Build-time premium',built?fmt(list-base)+' SC':'None, nothing built'],['Lowest we go',fmt(floor)+' SC']].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
- $('buyDisc').innerHTML=on.length&&cut>0?lines.map(l=>`<div class="row"><span>${l[0]}</span><b>−${fmt(l[1])} SC</b></div>`).join('')+`<div class="offer"><span>Their price${capped?' (stopped at lowest we go)':''}</span><b>${fmt(yours)} SC</b></div>`:'<p class="sub" style="margin-top:10px">No discounts ticked. Pick a buyer to see their price.</p>';
+ $('buyDisc').innerHTML=(on.length&&cut>0)||hasAdj?lines.map(l=>`<div class="row"><span>${esc(l[0])}</span><b>${l[1]<0?'+':'−'}${fmt(Math.abs(l[1]))} SC</b></div>`).join('')+`<div class="offer"><span>Their price${capped?' (stopped at lowest we go)':''}</span><b>${fmt(yours)} SC</b></div>`:'<p class="sub" style="margin-top:10px">No discounts ticked. Pick a buyer to see their price.</p>';
  if($('who').value==='tentExtra')$('buyDisc').innerHTML+=`<div class="offer"><span>Or they give the plot back: rebate (${v('rTentReb')}% of land)</span><b>${fmt(land*v('rTentReb')/100)} SC</b></div>`;
  if(rent){
   const term=rent*24*28;
@@ -637,27 +741,27 @@ function calc(){
  }
  const nb=shell>0?blds.length:0;
  const what=[nb?`${nb} building${nb>1?'s':''}`:'',mach?'machines':'',goods?'goods to get started':''].filter(Boolean).join(', ');
- const disc=on.length&&yours<list;
+ const disc=(on.length||hasAdj)&&yours!==list;
  $('post').textContent=`For ${rent?'sale or rent':'sale'}: ${m2.toLocaleString()} m² ${pt==='business'?'business ':pt==='housing'?'housing ':''}plot${pt==='wip'&&fin!=='cancel'?` (building ${fin==='ours'?'finished by us before handover':Math.round(pct)+'% built, buyer finishes it'})`:''}${what?' with '+what:''}.\nBuy: ${fmt(list)} SC${disc?`, your price ${fmt(yours)} SC`:''}.${rent?`\nRent: ${fmt(rent)} SC per tau, about ${fmt(rent*24)} SC a real day${rentPct>0?` (your price ${fmt(yrent)} SC per tau for the first 4 weeks)`:''}.`:''}\nMessage wubbumz or Leksi to ask about it.`;
  let tent='';const tk=$('tentKind').value,tw=$('tentWant').value,reb=land*v('rTentReb')/100;
  if($('tentFlow').value==='yes'){tent=tk==='first'?(yours>0?`🌱 First plot, so the land is free. They pay ${fmt(yours)} SC for what's built on it.`:'🌱 First plot, so it\'s free. Nothing to pay.'):tk==='later'&&tw==='buy'?`💰 They buy the plot for ${fmt(yours)} SC (full price ${fmt(list)} SC).`:tk==='later'&&tw==='rebate'?`↩️ They hand the plot back and get a ${fmt(reb)} SC rebate.`:''}
  $('tentResult').style.display=$('tentFlow').value==='yes'?'':'none';$('tentResult').textContent=tent||'⚠️ Answer the tent questions on the first screen.';
  if(tent)$('post').textContent=`Tent plot (${m2.toLocaleString()} m²): ${tent.replace(/^\S+\s/,'')}\nMessage wubbumz or Leksi to sort it out.`;
- C={list,yours,lines,cut,floor,rent,yrent,rentPct,m2,pt,fin,pct,nb,mach,goods,disc,capped};
+ C={list,yours,yb,lines,cut,floor,rent,yrent,rentPct,m2,pt,fin,pct,nb,mach,goods,disc,capped,land,depVal,bvals,custVal,base,built,on:on.length};
  invSync();
- review({tent,tk,tw,m2,exact,dk,pt,fin,pct,mach,goods,depVal,shell,furn,on,yours,list,rent});
- $('sBuy').textContent=fmt(on.length?yours:list);$('sRent').textContent=rent?fmt(on.length?yrent:rent):'Sale only';
+ review({tent,tk,tw,m2,exact,dk,pt,fin,pct,mach,goods,depVal,shell,furn,on,yours,list,rent,custVal,hasAdj});
+ $('sBuy').textContent=fmt(yours);$('sRent').textContent=rent?fmt(on.length?yrent:rent):'Sale only';
  syncChips();drawSteps();
  save();
 }
 
-function snap(){const s={};fields.forEach(f=>{const e=$(f);s[f]=e.type==='checkbox'?e.checked:e.value});s.blds=blds;s.items=items;s.iAuto=iAuto;s.tAuto=tAuto;return s}
+function snap(){const s={};fields.forEach(f=>{const e=$(f);s[f]=e.type==='checkbox'?e.checked:e.value});s.blds=blds;s.items=items;s.iAuto=iAuto;s.tAuto=tAuto;s.cust=cust;s.adjs=adjs;s.deal=deal;return s}
 let hist=[],pos=-1,timer=0;
 function record(){clearTimeout(timer);const j=JSON.stringify(snap());if(hist[pos]!==j){hist=hist.slice(0,pos+1);hist.push(j);if(hist.length>100)hist.shift();pos=hist.length-1}btns()}
 function btns(){$('undo').disabled=pos<=0;$('redo').disabled=pos>=hist.length-1}
-function restore(j){const s=JSON.parse(j);fields.forEach(f=>{if(!(f in s))return;const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]});blds=JSON.parse(JSON.stringify(s.blds));items=JSON.parse(JSON.stringify(s.items||[]));iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;drawItems();drawB();markRec();calc();btns()}
+function restore(j){const s=JSON.parse(j);fields.forEach(f=>{if(!(f in s))return;const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]});blds=JSON.parse(JSON.stringify(s.blds));items=JSON.parse(JSON.stringify(s.items||[]));cust=JSON.parse(JSON.stringify(s.cust||[]));adjs=JSON.parse(JSON.stringify(s.adjs||[]));deal=JSON.parse(JSON.stringify(s.deal||[]));iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;drawItems();drawB();drawC();markRec();calc();btns()}
 function save(){clearTimeout(timer);timer=setTimeout(record,500);if(hist.length&&JSON.stringify(snap())!==hist[pos]){$('undo').disabled=false;$('redo').disabled=true}try{const s=snap();s.step=step;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return false;fields.forEach(f=>{if(f in s){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});blds=Array.isArray(s.blds)?s.blds:[];items=Array.isArray(s.items)?s.items:[];iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;step=Math.min(STEPS.length-1,Math.max(0,Number(s.step)||0));return true}catch(e){return false}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return false;fields.forEach(f=>{if(f in s){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});blds=Array.isArray(s.blds)?s.blds:[];items=Array.isArray(s.items)?s.items:[];cust=Array.isArray(s.cust)?s.cust:[];adjs=Array.isArray(s.adjs)?s.adjs:[];deal=Array.isArray(s.deal)?s.deal:[];iAuto=s.iAuto!==false;tAuto=s.tAuto!==false;step=Math.min(STEPS.length-1,Math.max(0,Number(s.step)||0));return true}catch(e){return false}}
 function setB(t){if(t.dataset.i===undefined)return false;const b=blds[t.dataset.i];b[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;return t.dataset.k==='size'}
 
 const otext=id=>{const e=$(id);return e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].textContent:''};
@@ -673,8 +777,9 @@ function review(o){
  rows.push(['Buildings',o.pt==='empty'?'Skipped (empty plot)':blds.length?blds.map(b=>`${(STYLE[b.mat]||STYLE.planks)[0]}, ${b.size==='exact'?b.blocks+' blocks':otext2(SIZES,b.size)}, ${b.floors} floor${b.floors==1?'':'s'}`).join('; '):'None',4,bad?'Add the block count':(o.pt!=='empty'&&!blds.length?'No buildings, so it can only be sold':'')]);
  rows.push(['Machines',skip(5)?'Skipped':(o.mach?`About ${fmt(o.mach)} SC`:'None'),5,'']);
  rows.push(['Goods and crops',o.goods?`About ${fmt(o.goods)} SC`:'None',6,'']);
- rows.push(['Buyer',otext('who')+(o.on.length?` · ${o.on.length} discount${o.on.length>1?'s':''}`:''),7,$('who').value==='none'?'Full price, no buyer picked':'']);
- $('review').innerHTML=rows.map(r=>`<button type="button" class="rv" data-go="${r[2]}"><span>${r[0]}</span><span>${esc(r[1])}${r[3]?`<span class="fl">⚠️ ${r[3]}</span>`:''}</span><em>Edit</em></button>`).join('')+(o.tent?`<div class="offer" style="background:var(--blue);color:#fff"><span>${esc(o.tent)}</span></div>`:`<div class="offer" style="background:var(--blue);color:#fff"><span>Price</span><b style="color:#fff">${fmt(o.on.length?o.yours:o.list)} SC${o.rent?` · rent ${fmt(o.rent)} / tau`:''}</b></div>`);
+ if(cust.length)rows.push(['Custom items',cust.map(c=>`${c.name||'Item'} ×${Number(c.qty)||0}`).join(', ')+` · ${fmt(o.custVal)} SC`,6,'']);
+ rows.push(['Buyer',otext('who')+(o.on.length?` · ${o.on.length} discount${o.on.length>1?'s':''}`:'')+(o.hasAdj?' · custom price changes':''),7,$('who').value==='none'?'Full price, no buyer picked':'']);
+ $('review').innerHTML=rows.map(r=>`<button type="button" class="rv" data-go="${r[2]}"><span>${r[0]}</span><span>${esc(r[1])}${r[3]?`<span class="fl">⚠️ ${r[3]}</span>`:''}</span><em>Edit</em></button>`).join('')+(o.tent?`<div class="offer" style="background:var(--blue);color:#fff"><span>${esc(o.tent)}</span></div>`:`<div class="offer" style="background:var(--blue);color:#fff"><span>Price</span><b style="color:#fff">${fmt(o.yours)} SC${o.rent?` · rent ${fmt(o.rent)} / tau`:''}</b></div>`);
 }
 const otext2=(list,v)=>(list.find(x=>x[0]===String(v))||['',''])[1];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -686,15 +791,31 @@ const TPL={
  tent:{ptype:'empty',blds:[],tentFlow:'yes'},
  wip:{ptype:'wip',blds:[{mat:'planks',size:'150',blocks:150,floors:4,furn:'none'}]}
 };
-function resetAnswers(){fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});items=[];iAuto=true;tAuto=true;$('iNo').value=''}
+// While several properties are being gathered onto one paperwork, starting the next one keeps the paperwork boxes and the saved properties.
+function resetAnswers(){const multi=deal.length>0;fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;if(multi&&/^i[A-Z]/.test(f)&&f!=='iProp')return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});items=[];cust=[];adjs=[];if(!multi){deal=[];$('iNo').value=''}iAuto=true;tAuto=true;drawC()}
 function applyTpl(k){record();resetAnswers();const t=TPL[k];blds=JSON.parse(JSON.stringify(t.blds));Object.keys(t).forEach(f=>{if(f!=='blds')$(f).value=t[f]});recommend();markRec();drawB();step=1;calc();record();window.scrollTo({top:0,behavior:'smooth'})}
 function go(n,dir){step=n;while(step>0&&step<STEPS.length-1&&skip(step))step+=dir;drawSteps();save();window.scrollTo({top:0,behavior:'smooth'})}
 
 if(!load())blds=[newB()];
-chipify();drawSteps();drawB();drawItems();markRec();calc();
+chipify();drawSteps();drawB();drawC();drawItems();markRec();calc();
 try{const h=location.hash;if(h.startsWith('#q=')){restore(decodeURIComponent(escape(atob(h.slice(3).replace(/-/g,'+').replace(/_/g,'/')))));step=8;drawSteps()}}catch(e){}
 record();
-document.addEventListener('input',e=>{setB(e.target);calc()});
+document.addEventListener('input',e=>{const t=e.target;setB(t);
+ if(t.dataset.ci!==undefined)cust[t.dataset.ci][t.dataset.ck]=t.value;
+ if(t.dataset.ai!==undefined)adjs[t.dataset.ai][t.dataset.ak]=t.value;
+ if(t.dataset.k==='name'){const h=t.closest('.bld').querySelector('.top');h.firstChild.textContent=t.value||'Building '+(Number(t.dataset.i)+1)}
+ calc()});
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.cdel!==undefined){cust.splice(Number(t.dataset.cdel),1);drawC();calc()}
+ if(t.dataset.adel!==undefined){adjs.splice(Number(t.dataset.adel),1);drawC();calc()}
+ if(t.dataset.ddel!==undefined){deal.splice(Number(t.dataset.ddel),1);iAuto=true;tAuto=true;calc()}});
+$('addC').addEventListener('click',()=>{cust.push({name:'',qty:1,each:''});drawC();calc();$('custs').querySelector('.crow:last-child input').focus()});
+$('addA').addEventListener('click',()=>{adjs.push({label:'',amt:''});drawC();calc();$('adjs').querySelector('.irow:last-child input').focus()});
+$('dealAdd').addEventListener('click',()=>{
+ deal.push({name:oneName(),yours:C.yours,sale:saleLines(1).concat(discLines(1)),rent:rentLine(1)});
+ record();resetAnswers();blds=[newB()];drawB();markRec();step=0;calc();record();drawSteps();window.scrollTo({top:0,behavior:'smooth'});
+ $('note').textContent='Saved. Now price the next plot or building. It will join the same paperwork.'});
+$('iCopy').addEventListener('click',async()=>{const t=docText();const pre=$('iPost');pre.hidden=false;pre.textContent=t;const long=t.length>2000?` It's ${t.length} characters, over Discord's 2,000 limit, so paste it in two parts or send the PDF.`:'';try{await navigator.clipboard.writeText(t);$('iNote').textContent='Copied. Paste it into Discord.'+long}catch(e){$('iNote').textContent='Copy was blocked here. Select the text below and copy it.'+long}});
 document.addEventListener('change',e=>{if(e.target.id==='who'){recommend()}if(setB(e.target))drawB();calc()});
 $('blds').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){blds.splice(Number(d),1);drawB();calc()}});
 $('addB').addEventListener('click',()=>{blds.push(newB());drawB();calc()});
@@ -706,7 +827,7 @@ $('sView').addEventListener('click',()=>{go(9,1);setTimeout(()=>$('list').scroll
 $('qlink').addEventListener('click',async()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(snap())))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const u=location.href.split('#')[0]+'#q='+b;try{await navigator.clipboard.writeText(u);$('note').textContent='Quote link copied. Anyone who opens it sees these answers filled in.'}catch(e){$('note').textContent='Copy was blocked here. This is the link: '+u}});
 $('next').addEventListener('click',()=>go(Math.min(STEPS.length-1,step+1),1));
 $('back').addEventListener('click',()=>go(Math.max(0,step-1),-1));
-const clearAll=()=>{record();fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});blds=[newB()];items=[];iAuto=true;tAuto=true;$('iNo').value='';step=0;markRec();drawSteps();drawB();calc();record();$('note').textContent='Cleared. Press Undo to bring your answers back.'};
+const clearAll=()=>{record();fields.forEach(f=>{if(/^r[A-Z]/.test(f))return;const e=$(f);if(e.type==='checkbox')e.checked=defaults[f];else e.value=defaults[f]});blds=[newB()];items=[];cust=[];adjs=[];deal=[];iAuto=true;tAuto=true;$('iNo').value='';step=0;drawC();markRec();drawSteps();drawB();calc();record();$('note').textContent='Cleared. Press Undo to bring your answers back.'};
 $('reset').addEventListener('click',clearAll);$('clear').addEventListener('click',clearAll);
 $('iItems').addEventListener('input',e=>{const t=e.target;if(t.dataset.it===undefined)return;items[t.dataset.it][t.dataset.c]=t.dataset.c==='1'?(asNum(t.value)??t.value):t.value;iAuto=false});
 $('iItems').addEventListener('click',e=>{const d=e.target.dataset.idel;if(d!==undefined){items.splice(Number(d),1);iAuto=false;drawItems();calc()}});
@@ -714,7 +835,7 @@ $('iAdd').addEventListener('click',()=>{items.push(['',0]);iAuto=false;drawItems
 $('iFill').addEventListener('click',()=>{iAuto=true;calc()});
 $('iTerms').addEventListener('input',()=>{tAuto=false});
 $('iTermsReset').addEventListener('click',()=>{tAuto=true;calc()});
-$('iDeal').addEventListener('change',()=>{iAuto=true;tAuto=true});
+$('iDeal').addEventListener('change',()=>{iAuto=true;tAuto=true;$('iPost').hidden=true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>invSync());
 $('iDeal').addEventListener('change',()=>{iAuto=true;tAuto=true;calc()});
 $('iPng').addEventListener('click',()=>drawInvoice().toBlob(b=>offer(b,fname('png')),'image/png'));
