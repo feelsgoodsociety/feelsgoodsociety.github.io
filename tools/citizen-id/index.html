@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citizen ID card maker · Feels Good</title>
+<meta name="description" content="Make a Feels Good Society Citizen ID card for your SEED seedling and post it on Discord.">
+<meta property="og:title" content="Citizen ID card maker · Feels Good">
+<meta property="og:description" content="Make a Feels Good Society Citizen ID card for your SEED seedling and post it on Discord.">
+<meta property="og:image" content="https://feelsgoodsociety.github.io/assets/logo-256.png">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.maker{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start;margin-top:10px}
+@media (max-width:900px){.maker{grid-template-columns:1fr}}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.form label{display:block;font-weight:800;margin:12px 0 4px}
+.form label small{font-weight:600;color:var(--mute)}
+.form input[type=text],.form select,.form textarea{width:100%;font:600 16px Nunito,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.form textarea{resize:vertical;min-height:58px}
+.form input[type=range]{width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{display:grid;grid-template-columns:150px 1fr;gap:8px;margin-bottom:8px}
+.slot:has(input[id^=c]:not([hidden])) input[id^=v]{grid-column:1/-1}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.swatches button[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--pink);outline-offset:2px}
+.reroll{width:100%;font:800 15px Nunito,sans-serif;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.reroll:hover{border-color:var(--pink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;font:800 15px Nunito,sans-serif;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:7px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);font-weight:700}
+.drop:hover,.drop.over{border-color:var(--pink);color:var(--pink)}
+.preview{position:sticky;top:84px}
+.preview canvas{width:100%;height:auto;border-radius:16px;box-shadow:0 18px 40px -20px #1e6bff;touch-action:none;cursor:grab;display:block}
+.actions{margin-top:12px}
+.actions button{font:800 16px Nunito,sans-serif;cursor:pointer}
+.btn.alt{background:var(--blue)}
+#msg{min-height:1.4em;font-weight:700;color:var(--pink)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/logo-64.png" alt="" width="36" height="36"> Feels Good</a>
+<button class="menu" aria-expanded="false" aria-controls="links" onclick="const o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',!o);document.getElementById('links').classList.toggle('open',!o)">Menu</button>
+<div class="links" id="links"><a href="/">Home</a><a href="/join/">Join</a><a href="/guide/">Guide</a><a href="/guides/">Quick guides</a><a href="/goals/">Goals</a><a href="/tools/" aria-current="page">Tools</a><a href="/faq/">FAQ</a><a class="btn small" href="https://discord.gg/MPpzuyTFpm">Discord</a></div>
+</div></nav>
+<header class="hero"><div class="wrap"><h1>Citizen ID card maker</h1><p class="lede">Give your seedling an official Feels Good Society ID. Fill it in, add a screenshot, then download it and show it off on Discord.</p></div></header>
+<main id="main" class="wrap">
+<section class="maker">
+<form class="form" id="f" onsubmit="return false">
+<label for="seed">Seedling name</label>
+<input type="text" id="seed" maxlength="28" placeholder="e.g. Trunks" autocomplete="off">
+<label for="cult">Cultivator name <small>(your Discord or SEED name)</small></label>
+<input type="text" id="cult" maxlength="28" placeholder="e.g. wubbumz" autocomplete="off">
+<label>Seedling screenshot <small>(drag the card picture to move it)</small></label>
+<div class="drop" id="drop" tabindex="0" role="button">Click or drop a picture here</div>
+<input type="file" id="file" accept="image/*" hidden>
+<label for="zoom">Zoom</label>
+<input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+<label for="rank">Member type</label>
+<select id="rank"><option>Sprout</option><option selected>Citizen</option><option>Veteran</option></select>
+<label>Details <small>(pick a label or make your own, leave blank to hide)</small></label>
+<div class="slot"><select id="k1" aria-label="Detail 1 label"><option selected>Profession</option><option>Citizen since</option><option>Favorite thing</option><option>Favorite food</option><option>Hobby</option><option>Personality</option><option>Star sign</option><option>Pet</option><option>Superpower</option><option>Dream job</option><option>Best skill</option><option>Custom…</option></select>
+<input type="text" id="c1" maxlength="18" placeholder="Your label" hidden aria-label="Custom label 1">
+<input type="text" id="v1" maxlength="26" placeholder="e.g. Farmer" autocomplete="off" aria-label="Detail 1"></div>
+<div class="slot"><select id="k2" aria-label="Detail 2 label"><option>Profession</option><option>Citizen since</option><option selected>Favorite thing</option><option>Favorite food</option><option>Hobby</option><option>Personality</option><option>Star sign</option><option>Pet</option><option>Superpower</option><option>Dream job</option><option>Best skill</option><option>Custom…</option></select>
+<input type="text" id="c2" maxlength="18" placeholder="Your label" hidden aria-label="Custom label 2">
+<input type="text" id="v2" maxlength="26" placeholder="e.g. Fresh bread" autocomplete="off" aria-label="Detail 2"></div>
+<div class="slot"><select id="k3" aria-label="Detail 3 label"><option>Profession</option><option>Citizen since</option><option>Favorite thing</option><option>Favorite food</option><option>Hobby</option><option selected>Personality</option><option>Star sign</option><option>Pet</option><option>Superpower</option><option>Dream job</option><option>Best skill</option><option>Custom…</option></select>
+<input type="text" id="c3" maxlength="18" placeholder="Your label" hidden aria-label="Custom label 3">
+<input type="text" id="v3" maxlength="26" placeholder="e.g. Sleepy but kind" autocomplete="off" aria-label="Detail 3"></div>
+<label for="traits">Traits <small>(up to 3, split with commas)</small></label>
+<input type="text" id="traits" maxlength="48" placeholder="e.g. Bread lover, Night owl, Helper" autocomplete="off">
+<div class="row2">
+<div><label for="qlabel">Quote type</label>
+<select id="qlabel"><option>Motto</option><option>Catchphrase</option><option>Life advice</option><option>Famous last words</option><option>Overheard saying</option><option>No label</option></select></div>
+<div><label>&nbsp;</label><button type="button" class="reroll" id="reroll">🎲 New ID number</button></div>
+</div>
+<label for="motto">Quote</label>
+<textarea id="motto" maxlength="70" placeholder="e.g. Nap first, ask questions later."></textarea>
+<label>Card colors <small id="tname">Feels Good blue</small></label>
+<div class="swatches" id="theme"><button type="button" data-v="day" aria-pressed="true" title="Feels Good blue" aria-label="Feels Good blue" style="background:linear-gradient(135deg,#1e6bff,#c2338a)"></button><button type="button" data-v="night" aria-pressed="false" title="Pink night" aria-label="Pink night" style="background:linear-gradient(135deg,#3a1f7a,#ff6fb5)"></button><button type="button" data-v="mint" aria-pressed="false" title="Mint garden" aria-label="Mint garden" style="background:linear-gradient(135deg,#17a589,#7fd8a6)"></button><button type="button" data-v="sunset" aria-pressed="false" title="Sunset" aria-label="Sunset" style="background:linear-gradient(135deg,#ff7a45,#d42a83)"></button><button type="button" data-v="lavender" aria-pressed="false" title="Lavender" aria-label="Lavender" style="background:linear-gradient(135deg,#8a6cf0,#f3a6d8)"></button><button type="button" data-v="ocean" aria-pressed="false" title="Ocean" aria-label="Ocean" style="background:linear-gradient(135deg,#0b5fa5,#2ec4d6)"></button><button type="button" data-v="gold" aria-pressed="false" title="Golden hour" aria-label="Golden hour" style="background:linear-gradient(135deg,#c98a12,#ffd166)"></button><button type="button" data-v="forest" aria-pressed="false" title="Night forest" aria-label="Night forest" style="background:linear-gradient(135deg,#123d2e,#58c48b)"></button></div>
+<p class="note">Please don't put your seedling's address, workplace, business name or any password on your card.</p>
+</form>
+<div class="preview">
+<canvas id="card" width="1200" height="760" aria-label="Your citizen ID card preview"></canvas>
+<div class="actions">
+<button class="btn" id="dl" type="button">Download PNG</button>
+<button class="btn alt" id="copy" type="button">Copy picture</button>
+</div>
+<p id="msg" role="status"></p>
+<p class="note">Everything happens in your browser. Your picture and answers are never uploaded or saved anywhere, and are gone when you close the page.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap">
+<p><strong>Feels Good Society</strong> is a player-run society in <a href="https://seed.game/">SEED</a> by Klang Games. This is a fan site and isn't made or endorsed by Klang Games.</p>
+<p>Come say hi on <a href="https://discord.gg/MPpzuyTFpm">Discord</a>. This site keeps no accounts and collects nothing about you.</p>
+</div></footer>
+<script src="card.js"></script>
+</body>
+</html>
