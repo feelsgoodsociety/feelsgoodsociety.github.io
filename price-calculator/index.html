@@ -128,7 +128,7 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <button class="tpl" type="button" data-tpl="starter"><span>🏡</span><b>Starter home</b><small>Small house, some furniture</small></button>
 <button class="tpl" type="button" data-tpl="rental"><span>🛋️</span><b>Furnished rental</b><small>Ready to move in</small></button>
 <button class="tpl" type="button" data-tpl="business"><span>🏪</span><b>Turnkey business</b><small>Building, machines, stock</small></button>
-<button class="tpl" type="button" data-tpl="tent"><span>⛺</span><b>Tent plot</b><small>A seed placed its tent here and wants to buy the plot or hand it back for a rebate</small></button>
+<button class="tpl" type="button" data-tpl="tent"><span>⛺</span><b>Tent plot</b><small>A new cultivator's free starter plot (keep it or trade it in), or a later tent plot the society takes back</small></button>
 <button class="tpl" type="button" data-tpl="wip"><span>🚧</span><b>Half-built</b><small>Under construction</small></button>
 </div>
 <div class="actions" style="margin-top:14px"><button class="ghost" type="button" id="scratch">Start from scratch</button><button class="ghost" type="button" id="keep">Keep my last answers</button></div>
@@ -137,12 +137,12 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <div data-step="1">
 <div id="tentBox" class="disc" style="padding:14px;margin-bottom:18px">
 <h2 style="margin-bottom:4px">⛺ Tent plot</h2>
-<p class="hint" style="margin:0 0 10px">A new seed placed its frontier tent here. It has to empty the tent and delete it, then either buy the plot or hand it back to the society.</p>
+<p class="hint" style="margin:0 0 10px">Each new cultivator gets 1 free starter tent plot. Any later plot a seed tents on is repossessed by the society once the tent is emptied. A tent not cleared within 1 real week goes to the Department of Treasury.</p>
 <select id="tentFlow" hidden style="display:none"><option value="no">no</option><option value="yes">yes</option></select>
-<h3 style="margin-top:4px">Is this the seed's first plot in Feels Good?</h3>
-<select id="tentKind" data-chips><option value="">-</option><option value="first">🌱 Yes, first plot (free)</option><option value="later">⛺ No, a later tent plot</option></select>
+<h3 style="margin-top:4px">Is this the cultivator's free starter plot?</h3>
+<select id="tentKind" data-chips><option value="">-</option><option value="first">🌱 Yes, their free starter plot</option><option value="later">⛺ No, a later tent plot (repossessed)</option></select>
 <div id="tentWantW"><h3>What do they want to do?</h3>
-<select id="tentWant" data-chips><option value="">-</option><option value="buy">💰 Buy it at the tent discount</option><option value="rebate">↩️ Hand it back for a rebate</option></select></div>
+<select id="tentWant" data-chips><option value="">-</option><option value="buy">🏠 Keep it (free)</option><option value="rebate">↩️ Trade it in for a rebate</option></select></div>
 <h3>Is anything built on it?</h3>
 <select id="tentBuilt" data-chips><option value="bare">🌱 No, it's bare</option><option value="built">🏠 Yes, something's built</option></select>
 </div>
@@ -239,8 +239,8 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <option value="first">🔑 First property</option>
 <option value="loyal">💖 Loyal member</option>
 <option value="second">➕ Already owns a plot</option>
-<option value="tentFree">⛺ New seed, first tent plot</option>
-<option value="tentExtra">⛺ Extra tent plot</option>
+<option value="tentFree">⛺ New cultivator, free starter plot</option>
+<option value="tentExtra">⛺ Later tent plot (repossessed)</option>
 </select>
 <h3>Discounts</h3>
 <div id="discs"></div>
@@ -385,8 +385,8 @@ const DISC=[
  ['dFirst','First-time buyer',10,'all','Their first property in Feels Good.',['first','newc']],
  ['dLoyal','Loyal member, first pick',25,'all','For long-time members like Willie, Ophina, Necrose and PanZ.',['loyal']],
  ['dSecond','Second plot (land only)',20,'land','Takes a cut off the land part only. Buildings stay full price.',['second']],
- ['dTentFree','Free newcomer plot',100,'land','Every seed new to the society gets 1 free claimable plot, the one where it placed its frontier tent. Land only: buildings and goods are still charged.',['tentFree']],
- ['dTent','Tent plot discount',20,'land','For later plots where a new seed placed its tent. They empty the tent, delete it, then buy the plot at this price or give it back for the rebate shown under Buy.',['tentExtra']],
+ ['dTentFree','Free newcomer plot',100,'land','Each new cultivator gets 1 free starter tent plot, the one where their seed placed its frontier tent. Land only: buildings and goods are still charged.',['tentFree']],
+ ['dTent','Tent plot discount',20,'land','Only if Administration agrees to sell a later tent plot. Normally later tent plots are repossessed once the tent is emptied.',[]],
  ['dPub','Runs a public service',10,'all','Food, water, medical or power for the society.',[]],
  ['dRent','Rent-then-buy credit',0,'credit','Half the rent they already paid comes off the price.',[]]
 ];
@@ -450,7 +450,7 @@ function autoItems(){
 }
 function autoTerms(){
  const k=KIND(),n=whoOr('The renter'),b=whoOr('The buyer');
- if(k==='rebate')return [`${whoOr('The new member')} gives their claimed tent plot back to Feels Good Society.`,`The rebate is paid once, straight to ${who()?who()+"'s":'their'} seedling SeedCoin wallet.`,`It is paid once per cultivator, when they first join.`].join('\n');
+ if(k==='rebate')return [`${whoOr('The new member')} trades their free starter plot back to Feels Good Society.`,`The rebate is paid once, straight to ${who()?who()+"'s":'their'} seedling SeedCoin wallet.`,`It is paid once per cultivator, when they first join.`].join('\n');
  if(k==='trade')return [`Both sides hand over the items above in game.`,`Either side can back out before the hand-over.`,`Once both sides have their items, the trade is final.`].join('\n');
  if(k==='custom')return '';
  if(k==='rent'){
@@ -635,7 +635,7 @@ function drawSteps(){
 function tentSync(){
  const on=$('tentFlow').value==='yes';$('tentBox').style.display=on?'':'none';$('ptypeW').style.display=on?'none':'';$('tentLocH').style.display=on?'':'none';if(!on)return;
  const k=$('tentKind').value,b=$('tentBuilt').value;
- $('tentWantW').style.display=k==='later'?'':'none';
+ $('tentWantW').style.display=k==='first'?'':'none';
  const w=k==='first'?'tentFree':k==='later'?'tentExtra':'none';
  if($('who').value!==w){$('who').value=w;recommend();markRec()}
  if(b==='bare'){if($('ptype').value!=='empty')$('ptype').value='empty'}else if($('ptype').value==='empty')$('ptype').value='housing';
@@ -728,7 +728,7 @@ function calc(){
  $('legend').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('');
  $('buyRows').innerHTML=[['Build-time premium',built?fmt(list-base)+' SC':'None, nothing built'],['Lowest we go',fmt(floor)+' SC']].map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
  $('buyDisc').innerHTML=(on.length&&cut>0)||hasAdj?lines.map(l=>`<div class="row"><span>${esc(l[0])}</span><b>${l[1]<0?'+':'−'}${fmt(Math.abs(l[1]))} SC</b></div>`).join('')+`<div class="offer"><span>Their price${capped?' (stopped at lowest we go)':''}</span><b>${fmt(yours)} SC</b></div>`:'<p class="sub" style="margin-top:10px">No discounts ticked. Pick a buyer to see their price.</p>';
- if($('who').value==='tentExtra')$('buyDisc').innerHTML+=`<div class="offer"><span>Or they give the plot back: rebate (${v('rTentReb')}% of land)</span><b>${fmt(land*v('rTentReb')/100)} SC</b></div>`;
+ if($('who').value==='tentFree')$('buyDisc').innerHTML+=`<div class="offer"><span>Or they trade the starter plot in: rebate (${v('rTentReb')}% of land)</span><b>${fmt(land*v('rTentReb')/100)} SC</b></div>`;
  if(rent){
   const term=rent*24*28;
   $('rentBig').textContent=fmt(rent)+' SC';
@@ -744,7 +744,7 @@ function calc(){
  const disc=(on.length||hasAdj)&&yours!==list;
  $('post').textContent=`For ${rent?'sale or rent':'sale'}: ${m2.toLocaleString()} m² ${pt==='business'?'business ':pt==='housing'?'housing ':''}plot${pt==='wip'&&fin!=='cancel'?` (building ${fin==='ours'?'finished by us before handover':Math.round(pct)+'% built, buyer finishes it'})`:''}${what?' with '+what:''}.\nBuy: ${fmt(list)} SC${disc?`, your price ${fmt(yours)} SC`:''}.${rent?`\nRent: ${fmt(rent)} SC per tau, about ${fmt(rent*24)} SC a real day${rentPct>0?` (your price ${fmt(yrent)} SC per tau for the first 4 weeks)`:''}.`:''}\nMessage wubbumz or Leksi to ask about it.`;
  let tent='';const tk=$('tentKind').value,tw=$('tentWant').value,reb=land*v('rTentReb')/100;
- if($('tentFlow').value==='yes'){tent=tk==='first'?(yours>0?`🌱 First plot, so the land is free. They pay ${fmt(yours)} SC for what's built on it.`:'🌱 First plot, so it\'s free. Nothing to pay.'):tk==='later'&&tw==='buy'?`💰 They buy the plot for ${fmt(yours)} SC (full price ${fmt(list)} SC).`:tk==='later'&&tw==='rebate'?`↩️ They hand the plot back and get a ${fmt(reb)} SC rebate.`:''}
+ if($('tentFlow').value==='yes'){tent=tk==='first'&&tw==='rebate'?`↩️ They trade their starter plot in and get a ${fmt(reb)} SC rebate.`:tk==='first'?(yours>0?`🌱 First plot, so the land is free. They pay ${fmt(yours)} SC for what's built on it.`:'🌱 First plot, so it\'s free. Nothing to pay.'):tk==='later'?'⛺ Later tent plot, so the society repossesses it once the tent is emptied. Nothing to pay, no rebate.':''}
  $('tentResult').style.display=$('tentFlow').value==='yes'?'':'none';$('tentResult').textContent=tent||'⚠️ Answer the tent questions on the first screen.';
  if(tent)$('post').textContent=`Tent plot (${m2.toLocaleString()} m²): ${tent.replace(/^\S+\s/,'')}\nMessage wubbumz or Leksi to sort it out.`;
  C={list,yours,yb,lines,cut,floor,rent,yrent,rentPct,m2,pt,fin,pct,nb,mach,goods,disc,capped,land,depVal,bvals,custVal,base,built,on:on.length};
@@ -767,7 +767,7 @@ function setB(t){if(t.dataset.i===undefined)return false;const b=blds[t.dataset.
 const otext=id=>{const e=$(id);return e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].textContent:''};
 function review(o){
  const rows=[];
- if($('tentFlow').value==='yes')rows.push(['Tent plot',o.tent||'Not answered yet',1,!o.tk?'Is it their first plot?':(o.tk==='later'&&!o.tw)?'Buy or hand back?':'']);
+ if($('tentFlow').value==='yes')rows.push(['Tent plot',o.tent||'Not answered yet',1,!o.tk?'Is it their first plot?':(o.tk==='first'&&!o.tw)?'Keep or trade in?':'']);
  rows.push(['Plot size',`${o.m2.toLocaleString()} m²${o.exact?'':' (estimate)'}`,1,o.m2<=0?'Add the plot size':'']);
  rows.push(['Plot type',otext('ptype')+(o.pt==='wip'?`, ${Math.round(o.pct)}% built, ${otext('wipFin').replace(/^\S+\s/,'')}`:''),2,o.pt==='unknown'?'Not sure, so priced like housing':(o.pt==='wip'&&$('wipPct').value==='')?'Add how much is built':'']);
  rows.push(['Location and shape',[otext('loc'),otext('cond'),$('pow').checked?'⚡ Powered':'No power'].join(' · '),2,'']);
