@@ -4,7 +4,7 @@
   const cv = document.getElementById('card');
   const ctx = cv.getContext('2d');
   const $ = id => document.getElementById(id);
-  const ids = ['seed', 'cult', 'rank', 'traits', 'qlabel', 'motto', 'k1', 'c1', 'v1', 'k2', 'c2', 'v2', 'k3', 'c3', 'v3'];
+  const ids = ['seed', 'cult', 'rank', 'traits', 'qlabel', 'motto', 'k1', 'c1', 'v1', 'k2', 'c2', 'v2', 'k3', 'c3', 'v3', 'k4', 'c4', 'v4'];
   const st = { theme: 'day', img: null, zoom: 1, ox: 0, oy: 0, id: '' };
   const PH = { x: 56, y: 176, w: 352, h: 440, r: 26 }; // photo box
 
@@ -185,15 +185,14 @@
       const k = val('k' + i), lab = k.startsWith('Custom') ? val('c' + i) : k;
       return [(lab || 'About me').toUpperCase(), val('v' + i)];
     };
-    const extra = [slot(1), slot(2), slot(3)].filter(e => e[1]);
-    extra.push(['ID NUMBER', id]);
+    const extra = [slot(1), slot(2), slot(3), slot(4)].filter(e => e[1]);
     const cw = (fw - 20) / 2, gy = traits.length ? 432 : 392;
     extra.forEach(([k, v], i) => {
       const cx = fx + (i % 2) * (cw + 20), cy = gy + Math.floor(i / 2) * 84;
       rr(cx, cy, cw, 70, 16); ctx.fillStyle = t.chip; ctx.fill();
       ctx.strokeStyle = t.line; ctx.lineWidth = 2; ctx.stroke();
       ctx.font = fit(k, '800 {s}px Nunito', 17, cw - 36, 11); ctx.fillStyle = t.mute; ctx.fillText(k, cx + 18, cy + 27);
-      ctx.fillStyle = t.ink; ctx.font = fit(v, (k === 'ID NUMBER' ? '800 {s}px ui-monospace, Menlo, monospace' : '800 {s}px Nunito'), 26, cw - 36, 14);
+      ctx.fillStyle = t.ink; ctx.font = fit(v, '800 {s}px Nunito', 26, cw - 36, 14);
       ctx.fillText(v, cx + 18, cy + 57);
     });
 
@@ -210,11 +209,15 @@
     // Bottom strip: signature + barcode
     const by = 668;
     ctx.strokeStyle = t.line; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(56, by + 34); ctx.lineTo(560, by + 34); ctx.stroke();
-    ctx.fillStyle = t.ink; ctx.font = fit(cult, '700 {s}px Caveat', 46, 480, 20);
+    ctx.beginPath(); ctx.moveTo(56, by + 34); ctx.lineTo(520, by + 34); ctx.stroke();
+    ctx.fillStyle = t.ink; ctx.font = fit(cult, '700 {s}px Caveat', 46, 440, 20);
     ctx.fillText(cult, 70, by + 26);
     label('CULTIVATOR SIGNATURE', 56, by + 60);
     barcode(W - 56 - 330, by - 6, 330, 44, id, t.ink);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = t.mute; ctx.font = '800 14px Nunito'; ctx.fillText('ID NUMBER', W - 56 - 346, by + 6);
+    ctx.fillStyle = t.ink; ctx.font = '800 24px ui-monospace, Menlo, monospace'; ctx.fillText(id, W - 56 - 346, by + 34);
+    ctx.textAlign = 'left';
     ctx.fillStyle = t.mute; ctx.font = '700 15px Nunito'; ctx.textAlign = 'right';
     ctx.fillText('feelsgoodsociety.github.io  ·  just for fun, not an official SEED document', W - 56, by + 60);
     ctx.textAlign = 'left';
@@ -228,7 +231,7 @@
 
   // Inputs
   ids.forEach(i => $(i).addEventListener('input', draw));
-  [1, 2, 3].forEach(i => $('k' + i).addEventListener('change', () => { $('c' + i).hidden = !val('k' + i).startsWith('Custom'); if (!$('c' + i).hidden) $('c' + i).focus(); draw(); }));
+  [1, 2, 3, 4].forEach(i => $('k' + i).addEventListener('change', () => { $('c' + i).hidden = !val('k' + i).startsWith('Custom'); if (!$('c' + i).hidden) $('c' + i).focus(); draw(); }));
   $('reroll').addEventListener('click', () => { newId(); draw(); });
   $('theme').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
