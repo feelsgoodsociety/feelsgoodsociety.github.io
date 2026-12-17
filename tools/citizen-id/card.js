@@ -257,7 +257,7 @@
   function loadFile(f) {
     if (!f || !f.type.startsWith('image/')) return;
     const url = URL.createObjectURL(f), im = new Image();
-    im.onload = () => { st.img = im; st.zoom = 1; st.ox = st.oy = 0; st.rot = 0; $('zoom').value = 1; $('rot').value = 0; draw(); URL.revokeObjectURL(url); };
+    im.onload = () => { st.cropRect = null; st.orig = im; closeCrop(); $('cropUndo').hidden = true; st.img = im; st.zoom = 1; st.ox = st.oy = 0; st.rot = 0; $('zoom').value = 1; $('rot').value = 0; draw(); URL.revokeObjectURL(url); };
     im.src = url;
   }
   const drop = $('drop');
@@ -270,6 +270,91 @@
   document.addEventListener('paste', e => {
     const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
     if (it) loadFile(it.getAsFile());
+  });
+
+  // Crop tool: pick a rectangle on the original picture
+  const cc = $('cropCv'), cx2 = cc.getContext('2d');
+  let crop = null, cview = null, cdrag = null;
+  const RATIO = PH.w / PH.h;
+  function closeCrop() { $('cropper').hidden = true; crop = null; }
+  function openCrop() {
+    if (!st.orig) { say('Add a picture first.'); return; }
+    const im = st.orig, maxW = 680, maxH = 560, k = Math.min(maxW / im.width, maxH / im.height, 1);
+    cc.width = Math.round(im.width * k); cc.height = Math.round(im.height * k);
+    cview = { k };
+    const r = st.cropRect || { x: im.width * 0.1, y: im.height * 0.1, w: im.width * 0.8, h: im.height * 0.8 };
+    crop = { ...r };
+    if ($('cropLock').checked && !st.cropRect) fitRatio('center');
+    $('cropper').hidden = false; drawCrop();
+  }
+  function fitRatio() {
+    const im = st.orig; let { x, y, w, h } = crop;
+    const cxm = x + w / 2, cym = y + h / 2;
+    if (w / h > RATIO) w = h * RATIO; else h = w / RATIO;
+    w = Math.min(w, im.width); h = Math.min(h, im.height);
+    crop = { x: Math.max(0, Math.min(im.width - w, cxm - w / 2)), y: Math.max(0, Math.min(im.height - h, cym - h / 2)), w, h };
+  }
+  function drawCrop() {
+    const k = cview.k, { x, y, w, h } = crop;
+    cx2.clearRect(0, 0, cc.width, cc.height);
+    cx2.drawImage(st.orig, 0, 0, cc.width, cc.height);
+    cx2.fillStyle = 'rgba(10,8,30,0.6)';
+    cx2.beginPath(); cx2.rect(0, 0, cc.width, cc.height); cx2.rect(x * k, y * k, w * k, h * k); cx2.fill('evenodd');
+    cx2.strokeStyle = '#fff'; cx2.lineWidth = 2; cx2.strokeRect(x * k, y * k, w * k, h * k);
+    cx2.strokeStyle = 'rgba(255,255,255,0.4)'; cx2.lineWidth = 1;
+    for (let i = 1; i < 3; i++) {
+      cx2.beginPath(); cx2.moveTo((x + w * i / 3) * k, y * k); cx2.lineTo((x + w * i / 3) * k, (y + h) * k); cx2.stroke();
+      cx2.beginPath(); cx2.moveTo(x * k, (y + h * i / 3) * k); cx2.lineTo((x + w) * k, (y + h * i / 3) * k); cx2.stroke();
+    }
+    cx2.fillStyle = '#ff8cc6';
+    [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([a, b]) => { cx2.beginPath(); cx2.arc(a * k, b * k, 9, 0, Math.PI * 2); cx2.fill(); });
+  }
+  const cpos = e => { const r = cc.getBoundingClientRect(), s = cc.width / r.width / cview.k; return { x: (e.clientX - r.left) * s, y: (e.clientY - r.top) * s }; };
+  cc.addEventListener('pointerdown', e => {
+    if (!crop) return;
+    const p = cpos(e), { x, y, w, h } = crop, tol = 22 * (cc.width / cc.getBoundingClientRect().width) / cview.k;
+    const corners = [[x, y, 'nw'], [x + w, y, 'ne'], [x, y + h, 'sw'], [x + w, y + h, 'se']];
+    const hit = corners.find(([a, b]) => Math.abs(p.x - a) < tol && Math.abs(p.y - b) < tol);
+    if (hit) cdrag = { mode: hit[2], p, r: { ...crop } };
+    else if (p.x > x && p.x < x + w && p.y > y && p.y < y + h) cdrag = { mode: 'move', p, r: { ...crop } };
+    else cdrag = { mode: 'new', p, r: { x: p.x, y: p.y, w: 0, h: 0 } };
+    cc.setPointerCapture(e.pointerId);
+  });
+  cc.addEventListener('pointermove', e => {
+    if (!cdrag) return;
+    const im = st.orig, p = cpos(e), dx = p.x - cdrag.p.x, dy = p.y - cdrag.p.y, r = cdrag.r, lock = $('cropLock').checked;
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    if (cdrag.mode === 'move') {
+      crop = { ...r, x: cl(r.x + dx, 0, im.width - r.w), y: cl(r.y + dy, 0, im.height - r.h) };
+    } else {
+      // anchor = opposite corner
+      let ax, ay;
+      if (cdrag.mode === 'new') { ax = r.x; ay = r.y; }
+      else { ax = cdrag.mode.includes('w') ? r.x + r.w : r.x; ay = cdrag.mode.includes('n') ? r.y + r.h : r.y; }
+      let px = cl(p.x, 0, im.width), py = cl(p.y, 0, im.height);
+      let w = Math.abs(px - ax), h = Math.abs(py - ay);
+      if (lock) { if (w / h > RATIO) w = h * RATIO; else h = w / RATIO; }
+      const sx = px < ax ? -1 : 1, sy = py < ay ? -1 : 1;
+      w = Math.min(w, sx < 0 ? ax : im.width - ax); h = Math.min(h, sy < 0 ? ay : im.height - ay);
+      if (lock) { if (w / h > RATIO) w = h * RATIO; else h = w / RATIO; }
+      crop = { x: sx < 0 ? ax - w : ax, y: sy < 0 ? ay - h : ay, w, h };
+    }
+    drawCrop();
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => cc.addEventListener(ev, () => { cdrag = null; }));
+  $('cropLock').addEventListener('change', () => { if (crop && $('cropLock').checked) { fitRatio(); drawCrop(); } });
+  $('cropBtn').addEventListener('click', openCrop);
+  $('cropCancel').addEventListener('click', closeCrop);
+  $('cropApply').addEventListener('click', () => {
+    if (!crop || crop.w < 8 || crop.h < 8) { say('Make the crop box a bit bigger.'); return; }
+    const c = document.createElement('canvas'); c.width = Math.round(crop.w); c.height = Math.round(crop.h);
+    c.getContext('2d').drawImage(st.orig, crop.x, crop.y, crop.w, crop.h, 0, 0, c.width, c.height);
+    st.cropRect = { ...crop }; st.img = c; st.zoom = 1; st.ox = st.oy = 0; $('zoom').value = 1;
+    $('cropUndo').hidden = false; closeCrop(); draw();
+  });
+  $('cropUndo').addEventListener('click', () => {
+    st.img = st.orig; st.cropRect = null; st.zoom = 1; st.ox = st.oy = 0; $('zoom').value = 1;
+    $('cropUndo').hidden = true; closeCrop(); draw();
   });
 
   // Drag the picture inside the photo box
