@@ -96,7 +96,7 @@
     ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '800 26px "Baloo 2"'; ctx.fillText('APPROVED', 0, -4);
-    ctx.font = '800 15px Nunito'; ctx.fillText('♥ FEELS GOOD ♥', 0, 24);
+    ctx.font = '800 15px Nunito'; ctx.fillText('• FEELS GOOD •', 0, 24);
     ctx.font = '800 13px Nunito'; ctx.fillText('SOCIETY', 0, -32);
     ctx.restore();
   }
@@ -125,7 +125,7 @@
     ctx.fillStyle = t.pattern; ctx.font = '700 26px Nunito'; ctx.textAlign = 'center';
     for (let r = 0, yy = 170; yy < H + 30; r++, yy += 56)
       for (let xx = (r % 2) * 40; xx < W + 40; xx += 80)
-        if ((r + xx / 40) % 3 === 0) sprout(xx, yy, 1.1, t.pattern); else ctx.fillText('♥', xx, yy);
+        if ((r + xx / 40) % 2 === 0) sprout(xx, yy, 1.1, t.pattern);
     ctx.textAlign = 'left';
     // Shimmer stripe
     const sh = ctx.createLinearGradient(W * 0.45, 0, W * 0.85, H);
