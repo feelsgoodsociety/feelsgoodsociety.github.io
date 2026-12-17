@@ -5,7 +5,7 @@
   const ctx = cv.getContext('2d');
   const $ = id => document.getElementById(id);
   const ids = ['seed', 'cult', 'rank', 'traits', 'qlabel', 'motto', 'k1', 'c1', 'v1', 'k2', 'c2', 'v2', 'k3', 'c3', 'v3', 'k4', 'c4', 'v4'];
-  const st = { theme: 'day', img: null, zoom: 1, ox: 0, oy: 0, id: '' };
+  const st = { theme: 'day', img: null, zoom: 1, ox: 0, oy: 0, rot: 0, id: '' };
   const PH = { x: 56, y: 176, w: 352, h: 440, r: 26 }; // photo box
 
   const logo = new Image();
@@ -74,11 +74,18 @@
     ctx.restore();
     ctx.save(); rr(x, y, w, h, r); ctx.clip();
     if (st.img) {
-      const im = st.img, sc = Math.max(w / im.width, h / im.height) * st.zoom;
+      const im = st.img, a = st.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+      const ex = (w * c + h * sn) / 2, ey = (w * sn + h * c) / 2; // box half-size seen from the picture
+      const sc = Math.max(2 * ex / im.width, 2 * ey / im.height) * st.zoom;
       const dw = im.width * sc, dh = im.height * sc;
-      const mx = (dw - w) / 2, my = (dh - h) / 2;
-      st.ox = Math.max(-mx, Math.min(mx, st.ox)); st.oy = Math.max(-my, Math.min(my, st.oy));
-      ctx.drawImage(im, x + (w - dw) / 2 + st.ox, y + (h - dh) / 2 + st.oy, dw, dh);
+      // clamp the offset in the picture's own frame so the box stays covered
+      const ca = Math.cos(a), sa = Math.sin(a);
+      let u = st.ox * ca + st.oy * sa, v = -st.ox * sa + st.oy * ca;
+      const mu = Math.max(0, dw / 2 - ex), mv = Math.max(0, dh / 2 - ey);
+      u = Math.max(-mu, Math.min(mu, u)); v = Math.max(-mv, Math.min(mv, v));
+      st.ox = u * ca - v * sa; st.oy = u * sa + v * ca;
+      ctx.translate(x + w / 2 + st.ox, y + h / 2 + st.oy); ctx.rotate(a);
+      ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
     } else {
       ctx.fillStyle = grad(x, y, x + w, y + h, t.ph);
       ctx.fillRect(x, y, w, h);
@@ -240,12 +247,17 @@
     draw();
   });
   $('zoom').addEventListener('input', e => { st.zoom = +e.target.value; draw(); });
+  const setRot = d => { st.rot = ((Math.round(d) + 540) % 360) - 180; $('rot').value = st.rot; draw(); };
+  $('rot').addEventListener('input', e => setRot(+e.target.value));
+  $('rotL').addEventListener('click', () => setRot(st.rot - 90));
+  $('rotR').addEventListener('click', () => setRot(st.rot + 90));
+  $('reset').addEventListener('click', () => { st.zoom = 1; st.ox = st.oy = 0; $('zoom').value = 1; setRot(0); });
 
   // Picture: file picker, drag and drop, paste
   function loadFile(f) {
     if (!f || !f.type.startsWith('image/')) return;
     const url = URL.createObjectURL(f), im = new Image();
-    im.onload = () => { st.img = im; st.zoom = 1; st.ox = st.oy = 0; $('zoom').value = 1; draw(); URL.revokeObjectURL(url); };
+    im.onload = () => { st.img = im; st.zoom = 1; st.ox = st.oy = 0; st.rot = 0; $('zoom').value = 1; $('rot').value = 0; draw(); URL.revokeObjectURL(url); };
     im.src = url;
   }
   const drop = $('drop');
