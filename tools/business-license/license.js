@@ -13,7 +13,7 @@
     forest: ['Night forest', ['#1a3a2e', '#0c1f18'], ['#0d2c21', '#155a3e', '#2f8a5c', '#58c48b'], '#eefaf2', '#a8c9b7', '#7fe0a8', '#ffb3d1', '#1f4636', '#2d5a47']
   };
   const st = { theme: 'day', id: '', step: 0 };
-  const FIELDS = ['cult', 'disc', 'seed', 'bname', 'btype'];
+  const FIELDS = ['cult', 'disc', 'bname', 'btype'];
   const CHECKS = ['pdisc', 'pcult'];
   const val = id => ($(id).value || '').trim();
 
@@ -77,7 +77,7 @@
       c.fillRect(px, y, bw, h); px += bw + gap;
     }
   }
-  const logo = new Image(); logo.src = '/assets/logo-256.png'; logo.onload = () => { if (st.step === 3) render(); };
+  const logo = new Image(); logo.src = '/assets/logo-256.png'; logo.onload = () => { if (st.step === 2) render(); };
 
   function base(c, kind) {
     const [, bg, band, ink, mute, accent, pink, chip, line] = TH[st.theme];
@@ -88,7 +88,7 @@
     if (logo.complete && logo.naturalWidth) c.drawImage(logo, 36, 22, 86, 86);
     c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     c.font = '800 44px "Baloo 2"'; c.fillText('FEELS GOOD SOCIETY', 140, 62);
-    c.font = '800 24px Nunito'; c.fillText(kind === 'admin' ? 'BUSINESS LICENSE · ADMIN COPY' : 'VERIFIED LICENSED BUSINESS', 142, 98);
+    c.font = '800 24px Nunito'; c.fillText('VERIFIED LICENSED BUSINESS', 142, 98);
     return { ink, mute, accent, pink, chip, line };
   }
 
@@ -105,22 +105,6 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = '800 24px "Baloo 2"'; c.fillText(line1, 0, -6);
     c.font = '800 14px Nunito'; c.fillText(line2, 0, 20);
-    c.restore();
-  }
-
-  function drawAdmin(cv) {
-    const c = cv.getContext('2d'), k = base(c, 'admin');
-    c.textAlign = 'left';
-    field(c, k, 'Business', val('bname') || 'Business name', 56, 210, 1090);
-    field(c, k, 'Type', val('btype') || 'Not listed', 56, 310, 1090);
-    field(c, k, 'Owner seedling', val('seed') || '-', 56, 410, 520);
-    field(c, k, 'Cultivator name', val('cult') || '-', 640, 410, 520);
-    field(c, k, 'Discord username', val('disc') || '-', 56, 510, 520);
-    c.fillStyle = k.pink; c.font = '800 20px Nunito'; c.fillText("PRIVATE: for admins only, please don't post this card", 56, 640);
-    stamp(c, 1060, 600, k, 'SUBMITTED', 'FOR REVIEW');
-    c.restore(); c.save(); rr(c, 0, 0, W, H, 40); c.clip();
-    barcode(c, 760, H - 52, 300, 26, st.id + val('bname'), k.line);
-    c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.textAlign = 'right'; c.fillText(st.id, W - 40, H - 14);
     c.restore();
   }
 
@@ -164,12 +148,11 @@
     } catch (e) { return false; }
   }
 
-  function render() { drawAdmin($('adm')); drawPublic($('pub')); $('code').value = code(); }
+  function render() { drawPublic($('pub')); $('code').value = code(); }
 
-  const REQ = [['cult', 'your cultivator name'], ['disc', 'your Discord username'], ['seed', 'the seedling that owns it']];
-  const REQ2 = [['bname', 'a business name']];
+    const REQ2 = [['bname', 'a business name']];
   function check() {
-    const list = st.step === 0 ? REQ : st.step === 1 ? REQ2 : [];
+    const list = st.step === 0 ? REQ2 : [];
     const miss = list.filter(([id]) => !val(id)).map(x => x[1]);
     $('err').textContent = miss.length ? 'Please add ' + miss.join(', ') + '.' : '';
     return !miss.length;
@@ -178,11 +161,11 @@
     document.querySelectorAll('[data-step]').forEach(d => d.hidden = +d.dataset.step !== st.step);
     [...$('steps').children].forEach((s, i) => { s.className = i === st.step ? 'on' : i < st.step ? 'done' : ''; });
     $('back').style.visibility = st.step === 0 ? 'hidden' : 'visible';
-    $('next').textContent = st.step === 2 ? 'Make my licenses' : 'Next';
-    $('next').hidden = st.step === 3;
-    $('f').hidden = st.step === 3;
-    $('result').hidden = st.step !== 3;
-    if (st.step === 3) { (document.fonts ? Promise.all([document.fonts.load('800 40px "Baloo 2"'), document.fonts.load('700 30px Nunito'), document.fonts.load('800 20px Nunito'), document.fonts.load('700 30px Caveat')]).catch(() => 0) : Promise.resolve()).then(render); }
+    $('next').textContent = st.step === 1 ? 'Make my license' : 'Next';
+    $('next').hidden = st.step === 2;
+    $('f').hidden = st.step === 2;
+    $('result').hidden = st.step !== 2;
+    if (st.step === 2) { (document.fonts ? Promise.all([document.fonts.load('800 40px "Baloo 2"'), document.fonts.load('700 30px Nunito'), document.fonts.load('800 20px Nunito'), document.fonts.load('700 30px Caveat')]).catch(() => 0) : Promise.resolve()).then(render); }
     window.scrollTo({ top: 0 });
   }
   $('next').onclick = () => { if (!check()) return; st.step++; show(); };
@@ -195,11 +178,10 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }, 'image/png');
   }
-  $('dlA').onclick = () => dl($('adm'), 'Business License (admin)');
-  $('dlP').onclick = () => dl($('pub'), 'Business License (public)');
+  $('dlP').onclick = () => dl($('pub'), 'Business License');
   $('copyCode').onclick = () => { $('code').select(); (navigator.clipboard ? navigator.clipboard.writeText($('code').value) : Promise.reject()).catch(() => document.execCommand('copy')); $('copyCode').textContent = 'Copied'; setTimeout(() => $('copyCode').textContent = 'Copy code', 1500); };
   $('loadCode').onclick = () => {
-    if (load($('loadbox').value)) { st.step = 3; show(); $('err').textContent = ''; }
+    if (load($('loadbox').value)) { st.step = 2; show(); $('err').textContent = ''; }
     else $('err').textContent = 'That code did not work. Check you pasted all of it.';
   };
   show();
