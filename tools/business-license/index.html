@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business license · Feels Good</title>
+<meta name="description" content="Apply for your Feels Good business license: make your cards in a few steps, then open a ticket on Discord.">
+<meta property="og:title" content="Business license · Feels Good">
+<meta property="og:description" content="Apply for your Feels Good business license: make your cards in a few steps, then open a ticket on Discord.">
+<meta property="og:image" content="https://feelsgoodsociety.github.io/assets/logo-256.png">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.steps{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
+.steps span{flex:1;min-width:70px;text-align:center;font-weight:800;font-size:14px;padding:6px 4px;border-radius:999px;background:var(--field);color:var(--mute);border:2px solid var(--line)}
+.steps span.on{border-color:var(--pink);color:var(--pink)}
+.steps span.done{color:var(--ink)}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;max-width:640px}
+.form label{display:block;font-weight:800;margin:12px 0 4px}
+.form label small{font-weight:600;color:var(--mute)}
+.form input[type=text],.form select,.form textarea{width:100%;font:600 16px Nunito,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.form textarea{resize:vertical;min-height:58px}
+.form label.chk{font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;font:800 15px Nunito,sans-serif;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:7px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.swatches button[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--pink);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.nav button{font:800 16px Nunito,sans-serif;cursor:pointer}
+.btn.alt{background:var(--blue)}
+.btn.ghost{background:var(--field);color:var(--ink);border:2px solid var(--line)}
+.err{color:var(--pink);font-weight:700;min-height:1.4em}
+.result .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:10px}
+@media (max-width:900px){.result .pair{grid-template-columns:1fr}}
+.result canvas{width:100%;height:auto;border-radius:16px;box-shadow:0 18px 40px -20px #1e6bff;display:block}
+.result h3{margin:0 0 6px}
+.result .act{margin-top:10px}
+.result .act button{font:800 16px Nunito,sans-serif;cursor:pointer}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:20px}
+.box ol{margin:6px 0 0 18px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/logo-64.png" alt="" width="36" height="36"> Feels Good</a>
+<button class="menu" aria-expanded="false" aria-controls="links" onclick="const o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',!o);document.getElementById('links').classList.toggle('open',!o)">Menu</button>
+<div class="links" id="links"><a href="/">Home</a><a href="/join/">Join</a><a href="/guide/">Guide</a><a href="/guides/">Quick guides</a><a href="/goals/">Goals</a><a href="/tools/" aria-current="page">Tools</a><a href="/faq/">FAQ</a><a class="btn small" href="https://discord.gg/MPpzuyTFpm">Discord</a></div>
+</div></nav>
+<header class="hero"><div class="wrap"><h1>Business license</h1><p class="lede">Opening a business in Feels Good? Answer a few quick questions, download your two license cards, then open a ticket on Discord and attach the admin one.</p></div></header>
+<main id="main" class="wrap">
+<div class="steps" id="steps"><span>1 You</span><span>2 Business</span><span>3 Hiring</span><span>4 Look</span><span>5 Download</span></div>
+<form class="form" id="f" onsubmit="return false">
+<div data-step="0">
+<label for="cult">Cultivator name <small>(your SEED account name)</small></label>
+<input type="text" id="cult" maxlength="32" autocomplete="off">
+<label for="disc">Discord username <small>(the one that looks like name, not the display name)</small></label>
+<input type="text" id="disc" maxlength="32" autocomplete="off">
+<label for="seed">Seedling that will own the business</label>
+<input type="text" id="seed" maxlength="28" autocomplete="off">
+<p class="note">One business per player. More locations are branches of it.</p>
+<details style="margin-top:14px"><summary><strong>Already made one? Load a saved code</strong></summary>
+<textarea id="loadbox" rows="2" placeholder="Paste your code here" style="margin-top:8px"></textarea>
+<div class="seg" style="margin-top:8px"><button type="button" id="loadCode">Load it</button></div></details>
+</div>
+<div data-step="1" hidden>
+<label for="bname">Business name</label>
+<input type="text" id="bname" maxlength="34" autocomplete="off">
+<label for="btype">What kind of business?</label>
+<select id="btype"><option>Food and drink</option><option>Medical</option><option>Farming</option><option>Crafting and manufacturing</option><option>Building materials</option><option>Shop</option><option>Lodging and hospitality</option><option>Power and utilities</option><option>Delivery and transport</option><option>Entertainment</option><option>Services</option><option>Something else</option></select>
+<label for="what">What do you make, sell or do? <small>(a short line)</small></label>
+<input type="text" id="what" maxlength="60" autocomplete="off" placeholder="e.g. Fresh bread and pies">
+<label for="loc">Where will it be? <small>(building or plot, or "I need one")</small></label>
+<input type="text" id="loc" maxlength="44" autocomplete="off">
+<p class="note">Reminder: buildings can be rented, plots can't.</p>
+</div>
+<div data-step="2" hidden>
+<label>Are you hiring?</label>
+<div class="seg" id="hire"><button type="button" data-v="Yes" aria-pressed="false">Yes</button><button type="button" data-v="Not yet" aria-pressed="false">Not yet</button><button type="button" data-v="No" aria-pressed="true">No</button></div>
+<label for="jobs">What jobs? <small>(if hiring)</small></label>
+<input type="text" id="jobs" maxlength="50" autocomplete="off" placeholder="e.g. Baker, delivery driver">
+<label for="online">How often will you be online?</label>
+<input type="text" id="online" maxlength="50" autocomplete="off" placeholder="e.g. Most evenings Central time">
+<label for="backup">Who covers the business when you're away? <small>(name or "nobody yet")</small></label>
+<input type="text" id="backup" maxlength="40" autocomplete="off">
+</div>
+<div data-step="3" hidden>
+<p><strong>Public card</strong> is for sharing as an ad. Pick what shows on it. The admin card always has everything.</p>
+<label class="chk"><input type="checkbox" id="pdisc"> Show my Discord username on the public card</label>
+<label class="chk"><input type="checkbox" id="pcult"> Show my cultivator name on the public card</label>
+<label class="chk"><input type="checkbox" id="phire" checked> Show if I'm hiring</label>
+<label for="tag">Tagline <small>(public card, optional)</small></label>
+<input type="text" id="tag" maxlength="60" autocomplete="off" placeholder="e.g. Life here just feels good.">
+<label>Card colors <small id="tname">Feels Good blue</small></label>
+<div class="swatches" id="theme"></div>
+<p class="note">Never put a password on a card.</p>
+</div>
+<div data-step="4" hidden>
+<p>All done. Your cards are below.</p>
+</div>
+<p class="err" id="err" role="alert"></p>
+<div class="nav"><button type="button" class="btn ghost" id="back">Back</button><button type="button" class="btn" id="next">Next</button></div>
+</form>
+<section class="result" id="result" hidden>
+<div class="pair">
+<div><h3>Admin license (private)</h3><canvas id="adm" width="1200" height="760" aria-label="Admin license preview"></canvas>
+<div class="act"><button class="btn" id="dlA" type="button">Download admin license</button></div>
+<p class="note">Attach this one to your ticket. Don't post it publicly: it has your Discord name.</p></div>
+<div><h3>Public license (to share)</h3><canvas id="pub" width="1200" height="760" aria-label="Public license preview"></canvas>
+<div class="act"><button class="btn alt" id="dlP" type="button">Download public license</button></div>
+<p class="note">Share this one as an ad, once you're approved.</p></div>
+</div>
+<div class="box"><strong>Next steps</strong>
+<ol><li>Download the admin license.</li><li>Join our <a href="https://discord.gg/MPpzuyTFpm">Discord</a> and open a ticket in #business-licenses.</li><li>Attach the admin license picture. We may ask follow-up questions right in the ticket.</li><li>Once approved, you're on the registry and can post in #job-ads.</li></ol></div>
+<div class="box"><strong>Come back later?</strong> Nothing is saved on this site. Copy this code and paste it in step 1 next time to fill everything back in.
+<textarea id="code" rows="2" readonly style="width:100%;margin-top:8px"></textarea>
+<div class="seg" style="margin-top:8px"><button type="button" id="copyCode">Copy code</button></div></div>
+</section>
+<p class="note">Everything happens in your browser. Your answers are never uploaded or saved anywhere, and are gone when you close the page.</p>
+</main>
+<footer><div class="wrap">
+<p><strong>Feels Good Society</strong> is a player-run society in <a href="https://seed.game/">SEED</a> by Klang Games. This is a fan site and isn't made or endorsed by Klang Games.</p>
+<p>Come say hi on <a href="https://discord.gg/MPpzuyTFpm">Discord</a>. This site keeps no accounts and collects nothing about you.</p>
+</div></footer>
+<script src="license.js?v=1"></script>
+</body>
+</html>
