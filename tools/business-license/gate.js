@@ -2,7 +2,7 @@
    Note: this site is static and public, so this only keeps casual visitors out.
    To change the passcode, replace HASH with the SHA-256 hex of the new passcode. */
 (function(){
-  var HASH='83dff36624ac64069ff8d7363bea9cefe3da950b56039b130929e148954ac9bd';
+  var HASH='3919d585342f97c8938e50d345960833c12da22bf3df9de366929023f502eb92';
   var KEY='fg-license-unlocked';
   try{ if(sessionStorage.getItem(KEY)===HASH) return; }catch(e){}
   document.documentElement.classList.add('fg-locked');
