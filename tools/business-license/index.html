@@ -22,7 +22,7 @@
 .form label small{font-weight:600;color:var(--mute)}
 .form input[type=text],.form select,.form textarea{width:100%;font:600 16px Nunito,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 .form textarea{resize:vertical;min-height:58px}
-.form label.chk{font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.typs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:6px 0 10px}.form label.typ{font-weight:600}.form label.chk{font-weight:700;display:flex;gap:8px;align-items:flex-start}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;font:800 15px Nunito,sans-serif;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:7px 10px;cursor:pointer}
 .seg button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
@@ -59,8 +59,7 @@
 <div data-step="0">
 <label for="bname">Business name</label>
 <input type="text" id="bname" maxlength="34" autocomplete="off">
-<label for="btype">What kind of business? <small>(optional. Many of us do lots of things, so skip it or pick the main one)</small></label>
-<select id="btype"><option value="">Skip this</option><option>Food and drink</option><option>Medical</option><option>Farming</option><option>Crafting and manufacturing</option><option>Building materials</option><option>Shop</option><option>Lodging and hospitality</option><option>Power and utilities</option><option>Delivery and transport</option><option>Entertainment</option><option>Services</option><option>Something else</option></select>
+<label>What kind of business? <small>(optional. Pick as many as fit, or skip it)</small></label><div id="btypes" class="typs"><label class="chk typ"><input type="checkbox" value="Food and drink"> Food and drink</label><label class="chk typ"><input type="checkbox" value="Medical"> Medical</label><label class="chk typ"><input type="checkbox" value="Farming"> Farming</label><label class="chk typ"><input type="checkbox" value="Crafting and manufacturing"> Crafting and manufacturing</label><label class="chk typ"><input type="checkbox" value="Building materials"> Building materials</label><label class="chk typ"><input type="checkbox" value="Shop"> Shop</label><label class="chk typ"><input type="checkbox" value="Lodging and hospitality"> Lodging and hospitality</label><label class="chk typ"><input type="checkbox" value="Power and utilities"> Power and utilities</label><label class="chk typ"><input type="checkbox" value="Delivery and transport"> Delivery and transport</label><label class="chk typ"><input type="checkbox" value="Entertainment"> Entertainment</label><label class="chk typ"><input type="checkbox" value="Services"> Services</label><label class="chk typ"><input type="checkbox" value="Something else"> Something else</label></div><input type="hidden" id="btype">
 <details style="margin-top:14px"><summary><strong>Already made one? Load a saved code</strong></summary>
 <textarea id="loadbox" rows="2" placeholder="Paste your code here" style="margin-top:8px"></textarea>
 <div class="seg" style="margin-top:8px"><button type="button" id="loadCode">Load it</button></div></details>
@@ -92,6 +91,6 @@
 <p><strong>Feels Good Society</strong> is a player-run society in <a href="https://seed.game/">SEED</a> by Klang Games. This is a fan site and isn't made or endorsed by Klang Games.</p>
 <p>Come say hi on <a href="https://discord.gg/MPpzuyTFpm">Discord</a>. This site keeps no accounts and collects nothing about you.</p>
 </div></footer>
-<script src="license.js?v=4"></script>
+<script src="license.js?v=5"></script>
 </body>
 </html>
