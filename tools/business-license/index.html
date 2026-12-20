@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Business license · Feels Good</title>
-<meta name="description" content="Apply for your Feels Good business license: make your cards in a few steps, then open a ticket on Discord.">
+<meta name="description" content="Make your public Feels Good business license card.">
 <meta property="og:title" content="Business license · Feels Good">
-<meta property="og:description" content="Apply for your Feels Good business license: make your cards in a few steps, then open a ticket on Discord.">
+<meta property="og:description" content="Make your public Feels Good business license card.">
 <meta property="og:image" content="https://feelsgoodsociety.github.io/assets/logo-256.png">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,7 @@
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:20px}
 .box ol{margin:6px 0 0 18px}
 </style>
+<script src="gate.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -51,54 +52,37 @@
 <button class="menu" aria-expanded="false" aria-controls="links" onclick="const o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',!o);document.getElementById('links').classList.toggle('open',!o)">Menu</button>
 <div class="links" id="links"><a href="/">Home</a><a href="/join/">Join</a><a href="/guide/">Guide</a><a href="/guides/">Quick guides</a><a href="/goals/">Goals</a><a href="/tools/" aria-current="page">Tools</a><a href="/faq/">FAQ</a><a class="btn small" href="https://discord.gg/MPpzuyTFpm">Discord</a></div>
 </div></nav>
-<header class="hero"><div class="wrap"><h1>Business license</h1><p class="lede">Opening a business in Feels Good? Answer a few quick questions, download your two license cards, then open a ticket on Discord and attach the admin one.</p></div></header>
+<header class="hero"><div class="wrap"><h1>Business license</h1><p class="lede">Approved Feels Good businesses can make a public license card here. It's optional and just for fun: a trust signal you can post on your job ads, marketplace posts and society services.</p></div></header>
 <main id="main" class="wrap">
-<div class="steps" id="steps"><span>1 You</span><span>2 Business</span><span>3 Look</span><span>4 Download</span></div>
+<div class="steps" id="steps"><span>1 Business</span><span>2 Look</span><span>3 Download</span></div>
 <form class="form" id="f" onsubmit="return false">
 <div data-step="0">
-<label for="cult">Cultivator name <small>(your SEED account name)</small></label>
-<input type="text" id="cult" maxlength="32" autocomplete="off">
-<label for="disc">Discord username <small>(the one that looks like name, not the display name)</small></label>
-<input type="text" id="disc" maxlength="32" autocomplete="off">
-<label for="seed">Seedling that will own the business</label>
-<input type="text" id="seed" maxlength="28" autocomplete="off">
-<p class="note">One business per player. More locations are branches of it.</p>
+<label for="bname">Business name</label>
+<input type="text" id="bname" maxlength="34" autocomplete="off">
+<label for="btype">What kind of business? <small>(optional. Many of us do lots of things, so skip it or pick the main one)</small></label>
+<select id="btype"><option value="">Skip this</option><option>Food and drink</option><option>Medical</option><option>Farming</option><option>Crafting and manufacturing</option><option>Building materials</option><option>Shop</option><option>Lodging and hospitality</option><option>Power and utilities</option><option>Delivery and transport</option><option>Entertainment</option><option>Services</option><option>Something else</option></select>
 <details style="margin-top:14px"><summary><strong>Already made one? Load a saved code</strong></summary>
 <textarea id="loadbox" rows="2" placeholder="Paste your code here" style="margin-top:8px"></textarea>
 <div class="seg" style="margin-top:8px"><button type="button" id="loadCode">Load it</button></div></details>
 </div>
 <div data-step="1" hidden>
-<label for="bname">Business name</label>
-<input type="text" id="bname" maxlength="34" autocomplete="off">
-<label for="btype">What kind of business? <small>(optional. Many of us do lots of things, so skip it or pick the main one)</small></label>
-<select id="btype"><option value="">Skip this</option><option>Food and drink</option><option>Medical</option><option>Farming</option><option>Crafting and manufacturing</option><option>Building materials</option><option>Shop</option><option>Lodging and hospitality</option><option>Power and utilities</option><option>Delivery and transport</option><option>Entertainment</option><option>Services</option><option>Something else</option></select>
-</div>
-<div data-step="2" hidden>
-<p><strong>Public card</strong> is for sharing as an ad. Pick what shows on it. The admin card always has your names.</p>
-<label class="chk"><input type="checkbox" id="pdisc"> Show my Discord username on the public card</label>
-<label class="chk"><input type="checkbox" id="pcult"> Show my cultivator name on the public card</label>
+<p>Choose what shows on your card. Both are optional and off by default.</p>
+<label class="chk"><input type="checkbox" id="pcult"> Show my cultivator name</label>
+<input type="text" id="cult" maxlength="32" autocomplete="off" placeholder="Your cultivator name" aria-label="Cultivator name">
+<label class="chk"><input type="checkbox" id="pdisc"> Show my Discord username</label>
+<input type="text" id="disc" maxlength="32" autocomplete="off" placeholder="Your Discord username" aria-label="Discord username">
 <label>Card colors <small id="tname">Feels Good blue</small></label>
 <div class="swatches" id="theme"></div>
 <p class="note">Never put a password on a card.</p>
-</div>
-<div data-step="3" hidden>
-<p>All done. Your cards are below.</p>
 </div>
 <p class="err" id="err" role="alert"></p>
 <div class="nav"><button type="button" class="btn ghost" id="back">Back</button><button type="button" class="btn" id="next">Next</button></div>
 </form>
 <section class="result" id="result" hidden>
-<div class="pair">
-<div><h3>Admin license (private)</h3><canvas id="adm" width="1200" height="760" aria-label="Admin license preview"></canvas>
-<div class="act"><button class="btn" id="dlA" type="button">Download admin license</button></div>
-<p class="note">Attach this one to your ticket. Don't post it publicly: it has your Discord name.</p></div>
-<div><h3>Public license (to share)</h3><canvas id="pub" width="1200" height="760" aria-label="Public license preview"></canvas>
+<div style="max-width:640px"><h3>Your public license</h3><canvas id="pub" width="1200" height="760" aria-label="Public license preview"></canvas>
 <div class="act"><button class="btn alt" id="dlP" type="button">Download public license</button></div>
-<p class="note">Once we've approved you, post this in #job-ads and anywhere you advertise. Please wait for approval first, since it says verified.</p></div>
-</div>
-<div class="box"><strong>Next steps</strong>
-<ol><li>Download the admin license.</li><li>Join our <a href="https://discord.gg/MPpzuyTFpm">Discord</a> and open a ticket in #business-licenses.</li><li>Attach the admin license picture. Tell us more about your business right in the ticket, like branches and jobs. We may ask follow-up questions there too.</li><li>Once approved, you're on the registry and can post in #job-ads.</li></ol></div>
-<div class="box"><strong>Come back later?</strong> Nothing is saved on this site. Copy this code and paste it in step 1 next time to fill everything back in.
+<p class="note">Use it in your job ads, marketplace posts and society services to show you're a verified Feels Good business. It's optional and just for fun.</p></div>
+<div class="box"><strong>Come back later?</strong> Nothing is saved on this site. Copy this code and paste it in step 1 next time to get your card back.
 <textarea id="code" rows="2" readonly style="width:100%;margin-top:8px"></textarea>
 <div class="seg" style="margin-top:8px"><button type="button" id="copyCode">Copy code</button></div></div>
 </section>
@@ -108,6 +92,6 @@
 <p><strong>Feels Good Society</strong> is a player-run society in <a href="https://seed.game/">SEED</a> by Klang Games. This is a fan site and isn't made or endorsed by Klang Games.</p>
 <p>Come say hi on <a href="https://discord.gg/MPpzuyTFpm">Discord</a>. This site keeps no accounts and collects nothing about you.</p>
 </div></footer>
-<script src="license.js?v=3"></script>
+<script src="license.js?v=4"></script>
 </body>
 </html>
