@@ -15,6 +15,9 @@
   const st = { theme: 'day', id: '', step: 0 };
   const FIELDS = ['cult', 'disc', 'bname', 'btype'];
   const CHECKS = ['pdisc', 'pcult'];
+  const typeBoxes = () => [...document.querySelectorAll('#btypes input')];
+  const syncTypes = () => { $('btype').value = typeBoxes().filter(b => b.checked).map(b => b.value).join(', '); };
+  typeBoxes().forEach(b => b.addEventListener('change', () => { syncTypes(); if (st.step === 2) render(); }));
   const val = id => ($(id).value || '').trim();
 
   function newId() {
@@ -114,7 +117,11 @@
     c.fillStyle = k.ink; fitFont(c, val('bname') || 'Business name', '800 {s}px "Baloo 2"', 96, 1090, 36);
     c.fillText(val('bname') || 'Business name', 56, 280);
     let y = 280;
-    if (val('btype')) { c.fillStyle = k.accent; c.font = '800 34px Nunito'; c.fillText(val('btype').toUpperCase(), 58, 340); y = 340; }
+    if (val('btype')) {
+      c.fillStyle = k.accent; c.font = '800 30px Nunito';
+      const ty = wrap(c, val('btype').split(', ').join('  \u2022  ').toUpperCase(), 58, 336, 1090, 38, 2);
+      y = ty - 38 + 4;
+    }
     const chips = [];
     if ($('pcult').checked && val('cult')) chips.push(['Cultivator', val('cult')]);
     if ($('pdisc').checked && val('disc')) chips.push(['Discord', val('disc')]);
@@ -142,6 +149,7 @@
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
       FIELDS.forEach(f => { if (typeof o[f] === 'string') $(f).value = o[f]; });
+      typeBoxes().forEach(b => { b.checked = val('btype').split(', ').includes(b.value); });
       CHECKS.forEach(f => { if (typeof o[f] === 'boolean') $(f).checked = o[f]; });
       if (TH[o.theme]) { st.theme = o.theme; [...sw.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.v === o.theme)); $('tname').textContent = TH[o.theme][0]; }
       return true;
