@@ -53,7 +53,7 @@
 </div></nav>
 <header class="hero"><div class="wrap"><h1>Business license</h1><p class="lede">Opening a business in Feels Good? Answer a few quick questions, download your two license cards, then open a ticket on Discord and attach the admin one.</p></div></header>
 <main id="main" class="wrap">
-<div class="steps" id="steps"><span>1 You</span><span>2 Business</span><span>3 Hiring</span><span>4 Look</span><span>5 Download</span></div>
+<div class="steps" id="steps"><span>1 You</span><span>2 Business</span><span>3 Look</span><span>4 Download</span></div>
 <form class="form" id="f" onsubmit="return false">
 <div data-step="0">
 <label for="cult">Cultivator name <small>(your SEED account name)</small></label>
@@ -70,35 +70,18 @@
 <div data-step="1" hidden>
 <label for="bname">Business name</label>
 <input type="text" id="bname" maxlength="34" autocomplete="off">
-<label for="btype">What kind of business?</label>
-<select id="btype"><option>Food and drink</option><option>Medical</option><option>Farming</option><option>Crafting and manufacturing</option><option>Building materials</option><option>Shop</option><option>Lodging and hospitality</option><option>Power and utilities</option><option>Delivery and transport</option><option>Entertainment</option><option>Services</option><option>Something else</option></select>
-<label for="what">What do you make, sell or do? <small>(a short line)</small></label>
-<input type="text" id="what" maxlength="60" autocomplete="off" placeholder="e.g. Fresh bread and pies">
-<label for="loc">Where will it be? <small>(building or plot, or "I need one")</small></label>
-<input type="text" id="loc" maxlength="44" autocomplete="off">
+<label for="btype">What kind of business? <small>(optional. Many of us do lots of things, so skip it or pick the main one)</small></label>
+<select id="btype"><option value="">Skip this</option><option>Food and drink</option><option>Medical</option><option>Farming</option><option>Crafting and manufacturing</option><option>Building materials</option><option>Shop</option><option>Lodging and hospitality</option><option>Power and utilities</option><option>Delivery and transport</option><option>Entertainment</option><option>Services</option><option>Something else</option></select>
 </div>
 <div data-step="2" hidden>
-<label>Are you hiring?</label>
-<div class="seg" id="hire"><button type="button" data-v="Yes" aria-pressed="false">Yes</button><button type="button" data-v="Not yet" aria-pressed="false">Not yet</button><button type="button" data-v="No" aria-pressed="true">No</button></div>
-<label for="jobs">What jobs? <small>(if hiring)</small></label>
-<input type="text" id="jobs" maxlength="50" autocomplete="off" placeholder="e.g. Baker, delivery driver">
-<label for="online">How often will you be online?</label>
-<input type="text" id="online" maxlength="50" autocomplete="off" placeholder="e.g. Most evenings Central time">
-<label for="backup">Who covers the business when you're away? <small>(name or "nobody yet")</small></label>
-<input type="text" id="backup" maxlength="40" autocomplete="off">
-</div>
-<div data-step="3" hidden>
-<p><strong>Public card</strong> is for sharing as an ad. Pick what shows on it. The admin card always has everything.</p>
+<p><strong>Public card</strong> is for sharing as an ad. Pick what shows on it. The admin card always has your names.</p>
 <label class="chk"><input type="checkbox" id="pdisc"> Show my Discord username on the public card</label>
 <label class="chk"><input type="checkbox" id="pcult"> Show my cultivator name on the public card</label>
-<label class="chk"><input type="checkbox" id="phire" checked> Show if I'm hiring</label>
-<label for="tag">Tagline <small>(public card, optional)</small></label>
-<input type="text" id="tag" maxlength="60" autocomplete="off" placeholder="e.g. Life here just feels good.">
 <label>Card colors <small id="tname">Feels Good blue</small></label>
 <div class="swatches" id="theme"></div>
 <p class="note">Never put a password on a card.</p>
 </div>
-<div data-step="4" hidden>
+<div data-step="3" hidden>
 <p>All done. Your cards are below.</p>
 </div>
 <p class="err" id="err" role="alert"></p>
@@ -125,6 +108,6 @@
 <p><strong>Feels Good Society</strong> is a player-run society in <a href="https://seed.game/">SEED</a> by Klang Games. This is a fan site and isn't made or endorsed by Klang Games.</p>
 <p>Come say hi on <a href="https://discord.gg/MPpzuyTFpm">Discord</a>. This site keeps no accounts and collects nothing about you.</p>
 </div></footer>
-<script src="license.js?v=1"></script>
+<script src="license.js?v=2"></script>
 </body>
 </html>
