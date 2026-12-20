@@ -88,7 +88,7 @@
     if (logo.complete && logo.naturalWidth) c.drawImage(logo, 36, 22, 86, 86);
     c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     c.font = '800 44px "Baloo 2"'; c.fillText('FEELS GOOD SOCIETY', 140, 62);
-    c.font = '800 24px Nunito'; c.fillText(kind === 'admin' ? 'BUSINESS LICENSE · ADMIN COPY' : 'BUSINESS LICENSE', 142, 98);
+    c.font = '800 24px Nunito'; c.fillText(kind === 'admin' ? 'BUSINESS LICENSE · ADMIN COPY' : 'VERIFIED LICENSED BUSINESS', 142, 98);
     return { ink, mute, accent, pink, chip, line };
   }
 
@@ -141,6 +141,7 @@
       c.fillStyle = k.ink; fitFont(c, b, '700 {s}px Nunito', 28, 880, 16); c.fillText(b, 260, cy - 2);
       cy += 70;
     });
+    stamp(c, 1040, 560, k, 'VERIFIED', 'LICENSED');
     c.fillStyle = k.pink; c.font = '700 34px Caveat, Nunito'; c.fillText('“Life here just feels good.”', 58, H - 110);
     c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.textAlign = 'right'; c.fillText('Find us on Discord: discord.gg/MPpzuyTFpm', W - 40, H - 22);
     barcode(c, 56, H - 60, 260, 28, st.id + val('bname'), k.line);
