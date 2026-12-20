@@ -12,9 +12,9 @@
     gold: ['Golden hour', ['#fffdf5', '#fff3d6'], ['#a86a00', '#c98a12', '#e8ad2c', '#ffd166'], '#33240a', '#7a6640', '#b47a08', '#d42a83', '#fff7e3', '#f1e0b5'],
     forest: ['Night forest', ['#1a3a2e', '#0c1f18'], ['#0d2c21', '#155a3e', '#2f8a5c', '#58c48b'], '#eefaf2', '#a8c9b7', '#7fe0a8', '#ffb3d1', '#1f4636', '#2d5a47']
   };
-  const st = { theme: 'day', hire: 'No', id: '', step: 0 };
-  const FIELDS = ['cult', 'disc', 'seed', 'bname', 'btype', 'what', 'loc', 'jobs', 'online', 'backup', 'tag'];
-  const CHECKS = ['pdisc', 'pcult', 'phire'];
+  const st = { theme: 'day', id: '', step: 0 };
+  const FIELDS = ['cult', 'disc', 'seed', 'bname', 'btype'];
+  const CHECKS = ['pdisc', 'pcult'];
   const val = id => ($(id).value || '').trim();
 
   function newId() {
@@ -34,11 +34,6 @@
     b.onclick = () => { st.theme = k; [...sw.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.v === k)); $('tname').textContent = TH[k][0]; };
     sw.appendChild(b);
   });
-  document.querySelectorAll('#hire button').forEach(b => b.onclick = () => {
-    st.hire = b.dataset.v;
-    document.querySelectorAll('#hire button').forEach(c => c.setAttribute('aria-pressed', c === b));
-  });
-
   // canvas helpers
   function rr(c, x, y, w, h, r) {
     c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -82,7 +77,7 @@
       c.fillRect(px, y, bw, h); px += bw + gap;
     }
   }
-  const logo = new Image(); logo.src = '/assets/logo-256.png'; logo.onload = () => { if (st.step === 4) render(); };
+  const logo = new Image(); logo.src = '/assets/logo-256.png'; logo.onload = () => { if (st.step === 3) render(); };
 
   function base(c, kind) {
     const [, bg, band, ink, mute, accent, pink, chip, line] = TH[st.theme];
@@ -115,22 +110,15 @@
 
   function drawAdmin(cv) {
     const c = cv.getContext('2d'), k = base(c, 'admin');
-    const L = 56, R = 640, cw = 520;
     c.textAlign = 'left';
-    field(c, k, 'Business', val('bname') || 'Business name', L, 190, 1090);
-    field(c, k, 'Type', val('btype') + (val('what') ? ': ' + val('what') : ''), L, 275, 1090);
-    field(c, k, 'Owner seedling', val('seed') || '-', L, 360, cw);
-    field(c, k, 'Cultivator name', val('cult') || '-', R, 360, cw);
-    field(c, k, 'Discord username', val('disc') || '-', L, 445, cw);
-    field(c, k, 'Location', val('loc') || '-', R, 445, cw);
-    const hire = st.hire + (st.hire === 'Yes' && val('jobs') ? ': ' + val('jobs') : '');
-    field(c, k, 'Hiring', hire, L, 530, cw);
-    field(c, k, 'Online', val('online') || '-', R, 530, cw);
-    field(c, k, 'Backup when away', val('backup') || '-', L, 615, cw);
-    c.fillStyle = k.pink; c.font = '800 20px Nunito'; c.fillText('PRIVATE: for admins only, please don\'t post this card', L, 700);
-    stamp(c, 1060, 640, k, 'SUBMITTED', 'FOR REVIEW');
+    field(c, k, 'Business', val('bname') || 'Business name', 56, 210, 1090);
+    field(c, k, 'Type', val('btype') || 'Not listed', 56, 310, 1090);
+    field(c, k, 'Owner seedling', val('seed') || '-', 56, 410, 520);
+    field(c, k, 'Cultivator name', val('cult') || '-', 640, 410, 520);
+    field(c, k, 'Discord username', val('disc') || '-', 56, 510, 520);
+    c.fillStyle = k.pink; c.font = '800 20px Nunito'; c.fillText("PRIVATE: for admins only, please don't post this card", 56, 640);
+    stamp(c, 1060, 600, k, 'SUBMITTED', 'FOR REVIEW');
     c.restore(); c.save(); rr(c, 0, 0, W, H, 40); c.clip();
-    // footer barcode drawn over bottom edge
     barcode(c, 760, H - 52, 300, 26, st.id + val('bname'), k.line);
     c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.textAlign = 'right'; c.fillText(st.id, W - 40, H - 14);
     c.restore();
@@ -139,27 +127,22 @@
   function drawPublic(cv) {
     const c = cv.getContext('2d'), k = base(c, 'public');
     c.textAlign = 'left';
-    c.fillStyle = k.ink; fitFont(c, val('bname') || 'Business name', '800 {s}px "Baloo 2"', 84, 1090, 36);
-    c.fillText(val('bname') || 'Business name', 56, 240);
-    c.fillStyle = k.accent; c.font = '800 32px Nunito'; c.fillText(val('btype').toUpperCase(), 58, 290);
-    c.fillStyle = k.ink; c.font = '700 32px Nunito';
-    let y = 350;
-    if (val('what')) y = wrap(c, val('what'), 58, y, 1080, 44, 2);
-    // chips
+    c.fillStyle = k.ink; fitFont(c, val('bname') || 'Business name', '800 {s}px "Baloo 2"', 96, 1090, 36);
+    c.fillText(val('bname') || 'Business name', 56, 280);
+    let y = 280;
+    if (val('btype')) { c.fillStyle = k.accent; c.font = '800 34px Nunito'; c.fillText(val('btype').toUpperCase(), 58, 340); y = 340; }
     const chips = [];
-    if (val('loc')) chips.push(['Find us', val('loc')]);
-    if ($('phire').checked && st.hire !== 'No') chips.push(['Hiring', st.hire === 'Yes' ? (val('jobs') || 'Yes') : 'Soon']);
     if ($('pcult').checked && val('cult')) chips.push(['Cultivator', val('cult')]);
     if ($('pdisc').checked && val('disc')) chips.push(['Discord', val('disc')]);
-    let cy = Math.max(y + 20, 440);
+    let cy = y + 90;
     chips.forEach(([a, b]) => {
       rr(c, 56, cy - 34, 1090, 56, 16); c.fillStyle = k.chip; c.fill(); c.strokeStyle = k.line; c.lineWidth = 2; c.stroke();
       c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.fillText(a.toUpperCase(), 76, cy - 2);
-      c.fillStyle = k.ink; fitFont(c, b, '700 {s}px Nunito', 28, 880, 16); c.fillText(b, 240, cy - 2);
+      c.fillStyle = k.ink; fitFont(c, b, '700 {s}px Nunito', 28, 880, 16); c.fillText(b, 260, cy - 2);
       cy += 70;
     });
-    if (val('tag')) { c.fillStyle = k.pink; c.font = '700 32px Caveat, Nunito'; c.fillText('“' + val('tag') + '”', 58, Math.min(cy + 20, H - 110)); }
-    c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.textAlign = 'right'; c.fillText('Life here just feels good.  ·  discord.gg/MPpzuyTFpm', W - 40, H - 22);
+    c.fillStyle = k.pink; c.font = '700 34px Caveat, Nunito'; c.fillText('“Life here just feels good.”', 58, H - 110);
+    c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.textAlign = 'right'; c.fillText('Find us on Discord: discord.gg/MPpzuyTFpm', W - 40, H - 22);
     barcode(c, 56, H - 60, 260, 28, st.id + val('bname'), k.line);
     c.textAlign = 'left'; c.fillStyle = k.mute; c.font = '800 16px Nunito'; c.fillText(st.id, 56, H - 18);
     c.restore();
@@ -167,7 +150,7 @@
 
   function code() {
     const o = {}; FIELDS.forEach(f => o[f] = val(f)); CHECKS.forEach(f => o[f] = $(f).checked);
-    o.hire = st.hire; o.theme = st.theme;
+    o.theme = st.theme;
     return btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   }
   function load(s) {
@@ -176,7 +159,6 @@
       FIELDS.forEach(f => { if (typeof o[f] === 'string') $(f).value = o[f]; });
       CHECKS.forEach(f => { if (typeof o[f] === 'boolean') $(f).checked = o[f]; });
       if (TH[o.theme]) { st.theme = o.theme; [...sw.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.v === o.theme)); $('tname').textContent = TH[o.theme][0]; }
-      if (['Yes', 'Not yet', 'No'].includes(o.hire)) { st.hire = o.hire; document.querySelectorAll('#hire button').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === o.hire)); }
       return true;
     } catch (e) { return false; }
   }
@@ -184,7 +166,7 @@
   function render() { drawAdmin($('adm')); drawPublic($('pub')); $('code').value = code(); }
 
   const REQ = [['cult', 'your cultivator name'], ['disc', 'your Discord username'], ['seed', 'the seedling that owns it']];
-  const REQ2 = [['bname', 'a business name'], ['what', 'what you make, sell or do'], ['loc', 'where it will be']];
+  const REQ2 = [['bname', 'a business name']];
   function check() {
     const list = st.step === 0 ? REQ : st.step === 1 ? REQ2 : [];
     const miss = list.filter(([id]) => !val(id)).map(x => x[1]);
@@ -195,11 +177,11 @@
     document.querySelectorAll('[data-step]').forEach(d => d.hidden = +d.dataset.step !== st.step);
     [...$('steps').children].forEach((s, i) => { s.className = i === st.step ? 'on' : i < st.step ? 'done' : ''; });
     $('back').style.visibility = st.step === 0 ? 'hidden' : 'visible';
-    $('next').textContent = st.step === 3 ? 'Make my licenses' : 'Next';
-    $('next').hidden = st.step === 4;
-    $('f').hidden = st.step === 4;
-    $('result').hidden = st.step !== 4;
-    if (st.step === 4) { (document.fonts ? Promise.all([document.fonts.load('800 40px "Baloo 2"'), document.fonts.load('700 30px Nunito'), document.fonts.load('800 20px Nunito'), document.fonts.load('700 30px Caveat')]).catch(() => 0) : Promise.resolve()).then(render); }
+    $('next').textContent = st.step === 2 ? 'Make my licenses' : 'Next';
+    $('next').hidden = st.step === 3;
+    $('f').hidden = st.step === 3;
+    $('result').hidden = st.step !== 3;
+    if (st.step === 3) { (document.fonts ? Promise.all([document.fonts.load('800 40px "Baloo 2"'), document.fonts.load('700 30px Nunito'), document.fonts.load('800 20px Nunito'), document.fonts.load('700 30px Caveat')]).catch(() => 0) : Promise.resolve()).then(render); }
     window.scrollTo({ top: 0 });
   }
   $('next').onclick = () => { if (!check()) return; st.step++; show(); };
@@ -216,7 +198,7 @@
   $('dlP').onclick = () => dl($('pub'), 'Business License (public)');
   $('copyCode').onclick = () => { $('code').select(); (navigator.clipboard ? navigator.clipboard.writeText($('code').value) : Promise.reject()).catch(() => document.execCommand('copy')); $('copyCode').textContent = 'Copied'; setTimeout(() => $('copyCode').textContent = 'Copy code', 1500); };
   $('loadCode').onclick = () => {
-    if (load($('loadbox').value)) { st.step = 4; show(); $('err').textContent = ''; }
+    if (load($('loadbox').value)) { st.step = 3; show(); $('err').textContent = ''; }
     else $('err').textContent = 'That code did not work. Check you pasted all of it.';
   };
   show();
