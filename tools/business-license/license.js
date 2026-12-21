@@ -13,7 +13,7 @@
     forest: ['Night forest', ['#1a3a2e', '#0c1f18'], ['#0d2c21', '#155a3e', '#2f8a5c', '#58c48b'], '#eefaf2', '#a8c9b7', '#7fe0a8', '#ffb3d1', '#1f4636', '#2d5a47']
   };
   const st = { theme: 'day', id: '', step: 0 };
-  const FIELDS = ['cult', 'disc', 'bname', 'btype'];
+  const FIELDS = ['cult', 'disc', 'bname', 'btype', 'msg'];
   const CHECKS = ['pdisc', 'pcult'];
   const typeBoxes = () => [...document.querySelectorAll('#btypes input')];
   const syncTypes = () => { $('btype').value = typeBoxes().filter(b => b.checked).map(b => b.value).join(', '); };
@@ -132,6 +132,10 @@
       c.fillStyle = k.ink; fitFont(c, b, '700 {s}px Nunito', 28, 880, 16); c.fillText(b, 260, cy - 2);
       cy += 70;
     });
+    if (val('msg')) {
+      c.fillStyle = k.ink; c.font = '700 36px Caveat, Nunito';
+      wrap(c, '\u201C' + val('msg').replace(/\s+/g, ' ') + '\u201D', 58, cy - 2, 860, 38, 2);
+    }
     stamp(c, 1040, 560, k, 'VERIFIED', 'LICENSED');
     c.fillStyle = k.pink; c.font = '700 34px Caveat, Nunito'; c.fillText('“Life here just feels good.”', 58, H - 110);
     c.fillStyle = k.mute; c.font = '800 18px Nunito'; c.textAlign = 'right'; c.fillText('Find us on Discord: discord.gg/MPpzuyTFpm', W - 40, H - 22);
