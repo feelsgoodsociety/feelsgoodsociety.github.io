@@ -13,10 +13,17 @@
     forest: ['Night forest', ['#1a3a2e', '#0c1f18'], ['#0d2c21', '#155a3e', '#2f8a5c', '#58c48b'], '#eefaf2', '#a8c9b7', '#7fe0a8', '#ffb3d1', '#1f4636', '#2d5a47']
   };
   const st = { theme: 'day', id: '', step: 0 };
-  const FIELDS = ['cult', 'disc', 'bname', 'btype', 'msg'];
+  const FIELDS = ['cult', 'disc', 'bname', 'btype', 'bother', 'msg'];
   const CHECKS = ['pdisc', 'pcult'];
   const typeBoxes = () => [...document.querySelectorAll('#btypes input')];
-  const syncTypes = () => { $('btype').value = typeBoxes().filter(b => b.checked).map(b => b.value).join(', '); };
+  const syncTypes = () => {
+    const on = typeBoxes().filter(b => b.checked).map(b => b.value);
+    const other = on.includes('Other');
+    $('botherwrap').hidden = !other;
+    const o = val('bother').replace(/,/g, ' ');
+    $('btype').value = on.map(v => (v === 'Other' && o) ? o : v).join(', ');
+  };
+  $('bother').addEventListener('input', () => { syncTypes(); if (st.step === 2) render(); });
   typeBoxes().forEach(b => b.addEventListener('change', () => { syncTypes(); if (st.step === 2) render(); }));
   const val = id => ($(id).value || '').trim();
 
@@ -153,7 +160,8 @@
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
       FIELDS.forEach(f => { if (typeof o[f] === 'string') $(f).value = o[f]; });
-      typeBoxes().forEach(b => { b.checked = val('btype').split(', ').includes(b.value); });
+      typeBoxes().forEach(b => { b.checked = val('btype').split(', ').includes(b.value) || (b.value === 'Other' && !!val('bother')); });
+      syncTypes();
       CHECKS.forEach(f => { if (typeof o[f] === 'boolean') $(f).checked = o[f]; });
       if (TH[o.theme]) { st.theme = o.theme; [...sw.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.v === o.theme)); $('tname').textContent = TH[o.theme][0]; }
       return true;
