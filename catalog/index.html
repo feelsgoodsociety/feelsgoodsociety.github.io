@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item catalog · Feels Good</title>
+<meta name="description" content="Searchable SEED item catalog with recipes, machines, skill levels and step-by-step crafting.">
+<meta property="og:title" content="The Feels Good guide to SEED">
+<meta property="og:description" content="Searchable SEED item catalog with recipes, machines, skill levels and step-by-step crafting.">
+<meta property="og:image" content="https://feelsgoodsociety.github.io/assets/logo-256.png">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="guide-version" content="2.7">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/catalog/catalog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/logo-64.png" alt="" width="36" height="36"> Feels Good</a>
+<button class="menu" aria-expanded="false" aria-controls="links" onclick="const o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',!o);document.getElementById('links').classList.toggle('open',!o)">Menu</button>
+<div class="links" id="links"><a href="/">Home</a><a href="/join/">Join</a><a href="/guide/">Guide</a><a href="/business/">Business</a><a href="/guides/">Quick guides</a><a href="/goals/">Goals</a><a href="/tools/">Tools</a><a href="/faq/">FAQ</a><a class="btn small" href="https://discord.gg/MPpzuyTFpm">Discord</a></div>
+</div></nav>
+<header class="hero small"><div class="wrap"><p class="eyebrow">Item catalog</p><h1>Every <span>item</span>, how to make it</h1><p class="lede">Materials, machine, skill level and the steps from raw materials up.</p></div></header>
+<main id="main" class="wrap wide">
+<p class="small" id="ver"></p>
+<div class="filters" role="search">
+<input id="q" type="search" placeholder="Search items, e.g. copper wire" aria-label="Search items" autocomplete="off">
+<select id="fc" aria-label="Category"><option value="">All categories</option></select>
+<select id="fs" aria-label="Skill"><option value="">Any skill</option></select>
+<select id="fl" aria-label="Skill level"><option value="">Any level</option></select>
+<select id="fm" aria-label="Machine"><option value="">Any machine</option></select>
+<button type="button" id="fr" class="btn small">Reset</button>
+</div>
+<p class="small" id="count" aria-live="polite"></p>
+<noscript><p><strong>This page needs JavaScript to show the catalog.</strong> The older list is at <a href="/guide/catalog/">/guide/catalog/</a>.</p></noscript>
+<div id="list"></div>
+<section class="notes small">
+<h2>About this catalog</h2>
+<ul>
+<li>Recipes are copied from the game's own data for SEED <b>0.4.6.1</b> (Dec 15, 2026), as collected by the fan site <a href="https://seed.roxxs.org/">SEED RoXXs</a>. This is not Klang's own list, and the in-game <b>Catalog</b> is the final word.</li>
+<li>The latest patch is <b>0.4.7</b> (Dec 21). Its <a href="https://seed.game/news-from-avesta/seed-patch-notes-0-4-7">patch notes</a> don't mention any recipe, machine or skill changes, but we haven't been able to check the new data itself yet, so treat any number here as 0.4.6.1.</li>
+<li>0.4.6 <a href="https://seed.game/news-from-avesta/seed-patch-notes-0-4-6">patch notes</a> changed repairs of the Hydroponic Growbox (2 Treated Wood instead of 3). Repair costs aren't listed on this page.</li>
+<li>Items that share a recipe are listed separately but marked "same recipe". Clothing (about 160 items) is not listed one by one: most use 1-5 Fabric (Tailoring 0-10), 5 Fabric + 80 Plaxin Fiber (Tailoring 10), or Plaxin Fiber + Synthetic Fabric (Tailoring 20) at a Tailoring Bench.</li>
+<li>Gathered items have no recipe. We only say how you get them where it is confirmed; otherwise it says "not confirmed".</li>
+<li>Group order and names follow the in-game Catalog as closely as the data allows, but the exact in-game order isn't confirmed. Descriptions, icons and how long each craft takes aren't included.</li>
+<li>Steps assume you start from nothing and use the first recipe listed. A "craft" is one run of the machine, which makes the number shown.</li>
+</ul>
+<p><a href="/guide/catalog/">Older single-page crafting table</a> (kept so old links work).</p>
+</section>
+</main>
+<footer><div class="wrap">
+<p><strong>Feels Good Society</strong> is a player-run society in <a href="https://seed.game/">SEED</a> by Klang Games. This is a fan site and isn't made or endorsed by Klang Games.</p>
+<p>Come say hi on <a href="https://discord.gg/MPpzuyTFpm">Discord</a>. This site keeps no accounts and collects nothing about you.</p>
+</div></footer>
+<script src="/catalog/catalog.js?v=1"></script>
+</body>
+</html>
