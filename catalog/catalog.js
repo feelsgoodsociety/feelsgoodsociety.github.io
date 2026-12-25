@@ -59,6 +59,7 @@ function bodyHtml(it){
  var h='';
  if(it.get){h+='<p><span class="pill">'+esc(it.get)+'</span> '+esc(it.note)+'</p>'}
  else it.r.forEach(function(r,i){h+=recipeHtml(it,r,i)});
+ if(it.si)h+='<p><span class="pill">Seed Industries buys this</span> It is on the list of goods Seed Industries always buys on the global market. See the business guides for the price rule.</p>';
  var u=Object.keys(used[it.name]||{}).sort();
  if(u.length)h+='<h4>Used in</h4><p>'+u.map(link).join(', ')+'</p>';
  return h;
