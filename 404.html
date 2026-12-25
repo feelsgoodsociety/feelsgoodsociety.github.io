@@ -16,6 +16,7 @@
 (function(){var p=location.pathname,m=p.match(/^\/downloads\/packets\/feels-good-(\d\d)-([a-z0-9-]+)\.pdf$/i);
 if(m){var n=parseInt(m[1],10),s=m[2].replace(/youll/,'you-ll');
 location.replace(n===17?'/guide/catalog/':'/guide/#'+s);return}
+var c=p.match(/^\/downloads\/careers\/feels-good-career-\d\d-([a-z0-9-]+)\.pdf$/i);if(c){location.replace('/guide/careers/'+c[1]+'/');return}
 if(/^\/downloads\/feels-good-newcomer-guide\.pdf$/i.test(p)||/^\/downloads\/packets\/?$/.test(p))location.replace('/guide/#pdf-packets')})();
 </script>
 </head>
