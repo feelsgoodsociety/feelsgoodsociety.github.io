@@ -5,7 +5,7 @@ var M=D.meta,items=D.items,by={},used={};
 items.forEach(function(it){by[it.name]=it;it.cs=it.cat.split('/')});
 items.forEach(function(it){it.r.forEach(function(r){r.i.forEach(function(p){(used[p[0]]=used[p[0]]||{})[it.name]=1})})});
 $('ver').innerHTML='Game data: SEED <b>'+M.version+'</b> ('+M.date+'), from '+M.source+'. Latest patch: <b>'+M.latest+'</b>. See the notes at the bottom.';
-var ORDER=['Raw resources','Processed materials','Components','Production','Power','Tools','Foods','Medicine','Seeds','Furniture','Storage','Sanitation','Lighting','Building Attachments','Decor','Recreation','Society builds','Other'];
+var ORDER=['Raw resources','Processed materials','Components','Production','Power','Tools','Foods','Medicine','Seeds','Clothing','Furniture','Storage','Sanitation','Lighting','Building Attachments','Decor','Recreation','Society builds','Other'];
 function top(it){return it.cs[0]}
 function opt(sel,vals){vals.forEach(function(v){var o=document.createElement('option');o.value=o.textContent=v;$(sel).appendChild(o)})}
 var cats={},skills={},levels={},machines={};
@@ -24,7 +24,7 @@ function plan(it,ri){
   var r=x.r[0];
   if(r.e){raw[name]=(raw[name]||0)+qty;return}
   stack[name]=1;
-  var n=Math.ceil(qty/r.y);
+  var n=Math.ceil(qty/(r.y||1));
   r.i.forEach(function(p){need(p[0],p[1]*n,depth+1)});
   delete stack[name];
   if(!crafts[name]){crafts[name]={n:0,r:r,x:x};order.push(name)}
@@ -35,15 +35,16 @@ function plan(it,ri){
  return {crafts:crafts,raw:raw,order:order};
 }
 function recipeHtml(it,r,ri){
- var h='<div class="rc"><b>'+(it.r.length>1?'Recipe '+(ri+1)+': ':'')+'makes '+r.y+'</b>';
+ var h='<div class="rc"><b>'+(it.r.length>1?'Recipe '+(ri+1)+': ':'')+(r.y?'makes '+r.y:'makes 1 item')+'</b>';
  if(r.b)h+=' <span class="pill">society build</span>';
+ if(r.w)h+=' <span class="pill">from the fan wiki, Sept 2026 data</span>';
  h+='<h4>Materials</h4>';
  h+=r.i.length?'<ul>'+r.i.map(function(p){return '<li>'+p[1]+' × '+link(p[0])+'</li>'}).join('')+'</ul>':'<p>'+(r.e?'None. It comes out of a machine placed on a deposit.':'None listed.')+'</p>';
  h+='<h4>Machine</h4><p>'+(r.m.length?r.m.map(function(m){return link(m)}).join(' or '):(r.b?'Built by the society':'none listed'))+'</p>';
  h+='<h4>Skill needed</h4><p>'+(r.s?esc(r.s[0])+', level '+r.s[1]:'None listed')+'</p>';
  if(r.same&&r.same.length)h+='<p class="small">Same recipe as: '+r.same.map(link).join(', ')+'</p>';
  if(r.i.length){
-  var P=plan(it,ri),steps=P.order.map(function(n){var c=P.crafts[n];return '<li>Craft '+c.n+'× <b>'+link(n)+'</b> (makes '+c.n*c.r.y+') at '+(c.r.m.map(esc).join(' or ')||'?')+', '+sk(c.r)+'</li>'});
+  var P=plan(it,ri),steps=P.order.map(function(n){var c=P.crafts[n];return '<li>Craft '+c.n+'× <b>'+link(n)+'</b> (makes '+c.n*(c.r.y||1)+') at '+(c.r.m.map(esc).join(' or ')||'?')+', '+sk(c.r)+'</li>'});
   var rk=Object.keys(P.raw);
   h+='<h4>Steps from raw materials</h4>';
   if(rk.length)h+='<p>1. Get: '+rk.map(function(n){return P.raw[n]+' × '+link(n)}).join(', ')+'.</p>';
