@@ -89,3 +89,22 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding
 ol.packets{columns:2 260px;padding-left:0;list-style:none}ol.packets li{break-inside:avoid;margin:4px 0}
 
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}.shots figure{margin:0}.shots img{width:100%;height:auto;border-radius:8px;border:1px solid #d6e0f5}.shots figcaption{font-size:.85em;color:#56607a;margin-top:2px}.shots.one{grid-template-columns:minmax(220px,420px)}
+
+/* PDF download buttons (browser Save as PDF, stamped with the download date) */
+button.btn{font:inherit;font-weight:800;cursor:pointer}
+.btn.dlbtn{margin:0;background:var(--blue,#2b5fd9)}
+p.dl{margin:-4px 0 10px}
+.print-head{display:none}
+@media print{
+ body[data-printing] nav.top,body[data-printing] .hero,body[data-printing] footer,body[data-printing] .toc,body[data-printing] aside,body[data-printing] .no-print,body[data-printing] .skip{display:none!important}
+ body[data-printing] article.prose>*:not(.print-me):not(.print-head){display:none!important}
+ body[data-printing] .print-head{display:block;border-bottom:2px solid #d42a83;margin-bottom:14px;padding-bottom:6px}
+ body[data-printing] .print-head .ph1{font:800 20px "Baloo 2",system-ui,sans-serif;margin:0}
+ body[data-printing] .print-head .ph2{font-size:12px;color:#444;margin:2px 0 0}
+ body[data-printing] main,body[data-printing] .guide{display:block!important;max-width:none!important;padding:0!important}
+ body[data-printing] .print-me{break-inside:auto}
+ body[data-printing] h2,body[data-printing] h3{break-after:avoid}
+ body[data-printing] table,body[data-printing] li,body[data-printing] figure{break-inside:avoid}
+ body[data-printing]{background:#fff!important;color:#000}
+}
+button.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--blue,#2b5fd9);text-decoration:underline;cursor:pointer;text-align:left}
