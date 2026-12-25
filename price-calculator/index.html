@@ -326,10 +326,10 @@ textarea{display:block;width:100%;margin-top:4px;font:15px Nunito,system-ui,sans
 <div class="actions"><button class="ghost" id="iTermsReset" type="button">Reset to the standard wording</button></div>
 <h3>Signatures</h3>
 <div class="grid">
-<label>Your name, if you're making this (signs above the Mayor)<input id="iSellSign" placeholder="e.g. Leksi"></label>
+<label>Your name, if you're making this (signs above the Autarch)<input id="iSellSign" placeholder="e.g. Leksi"></label>
 <label>Your role<input id="iSellRole" placeholder="e.g. Treasurer, Department of Treasury"></label>
-<label>Mayor's signature (on every document)<input id="iFG" value="wubbumz"></label>
-<label>Mayor's role<input id="iFGRole" value="Mayor, Feels Good Society"></label>
+<label>Autarch's signature (on every document)<input id="iFG" value="wubbumz"></label>
+<label>Autarch's role<input id="iFGRole" value="Autarch, Feels Good Society"></label>
 </div>
 <p class="hint">The other side's name is typed on their line. They don't sign; they just approve in Discord chat and keep a copy for their records.</p>
 <div class="share">
@@ -557,12 +557,12 @@ function drawInvoice(){
   lab(rent?'Terms of the agreement':k==='rebate'?'Notes':'Terms',P,y+8);y+=16;F(400,10);
   D.terms.forEach(t=>{const ls=wrap(x,t,W-2*P-18);x.fillStyle='#141b33';x.beginPath();x.arc(P+6,y+14,1.8,0,7);x.fill();ls.forEach((l,i)=>T(l,P+18,y+18+i*20));y+=ls.length*20+3});
  }
- // signatures: optional seller above the Mayor on the left, the other side on the right
+ // signatures: optional seller above the Autarch on the left, the other side on the right
  y+=34;const cw=(W-2*P-50)/2;
  const sig=(name,label,role,X,Y,plain)=>{if(plain)F(700,14);else F(700,22,'Caveat, "Segoe Script", cursive');T(name||'',X+10,Y+(plain?34:30),plain?'#141b33':'#1c2f7a');x.fillStyle='#141b33';x.fillRect(X,Y+42,cw,1.5);lab(label,X,Y+64);F(400,11);T(role||'',X,Y+86)};
  let ly=y;const ss=$('iSellSign').value.trim();
  if(ss){sig(ss,'Prepared by',$('iSellRole').value.trim()||$('iSeller').value.trim(),P,ly);ly+=104}
- sig($('iFG').value,'Approved by the Mayor',$('iFGRole').value,P,ly);
+ sig($('iFG').value,'Approved by the Autarch',$('iFGRole').value,P,ly);
  sig(who(),DOC[k][5],'Approved in Discord chat',P+cw+50,y,true);
  y=ly+120;F(400,8.5);T('Prices are in Seed Coin (SC).'+(rent?' 1 tau = 1 real hour. Proposed agreement, open to questions before signing.':''),W/2,y,'#8a90a8','center');
  const H=Math.max(1056,y+40),out=document.createElement('canvas');out.width=W*S;out.height=H*S;out.getContext('2d').drawImage(cv,0,0);return out;
