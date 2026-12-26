@@ -122,3 +122,7 @@ button.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--blue,
 .bxrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
 @media print{body[data-printing] .bxbox{break-inside:avoid;border:1px solid #999}}
 .hero.compact{padding:32px 0 56px}.hero.compact h1{font-size:clamp(30px,5vw,48px)}.bxfilters{margin:10px 0}.bxfilters summary{font-weight:800;cursor:pointer;padding:8px 0}
+.fgd{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+.fgd>summary{padding:12px 14px;font-weight:800;cursor:pointer}.fgd>summary small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.fgd>.fgd-body{padding:0 14px 14px}.fgd .fgd-body h4{font-size:1.15em}
+details.bgcat>summary{font-size:1.05em}details.bgcat>.fgd-body{padding:0 8px 8px}

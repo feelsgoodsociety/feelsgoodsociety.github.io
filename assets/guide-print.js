@@ -6,7 +6,7 @@
   if (!article) return;
   function meta(name) { var m = document.querySelector('meta[name="' + name + '"]'); return m ? m.content : ''; }
   var version = meta('guide-version'), updated = meta('guide-updated');
-  var SKIP = { 'pdf-packets': 1, 'career-paths': 1 };
+  var SKIP = { 'pdf-packets': 1, 'career-paths': 1, 'business-guides': 1, 'more-guides': 1 };
 
   function longDate(d) { return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); }
   function isoDate(d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
